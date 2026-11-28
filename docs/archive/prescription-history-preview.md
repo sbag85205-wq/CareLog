@@ -7,7 +7,7 @@
 | 항목 | 값 |
 | --- | --- |
 | 로컬·GitHub `main`·Production 커밋 | `adad0de` (feat: 처방전 촬영·PDF 인식과 약 일괄 등록, 공개 /demo를 현재 CareLog 디자인으로) |
-| Production 배포 | Vercel `ax-2team/carelog` · 배포 ID `8xCLmqk9ZmVach9yFkDjhz9pTjkP` · 2026-11-23 03:49 KST · Ready |
+| Production 배포 | Vercel 기존 `carelog` 프로젝트 (배포 ID 생략) · 2026-11-23 03:49 KST · Ready |
 | 공개 주소 | `https://carelog-zeta.vercel.app` — `/demo` 200, `/login` 200, `/` 307 → `/login` |
 | DB (carelog-dev) | migration 1–9 적용, **10(처방 이력)은 미적용** — 새 표 없음(PGRST205) 확인 |
 | 작업 브랜치 | `carelog-prescription-history` (`adad0de`에서 분기) — Preview만 배포, `main`·Production은 그대로 |
@@ -22,7 +22,7 @@
 
 - Preview만 쓰는 동안 Production은 `adad0de` 그대로입니다. 되돌릴 것이 없습니다.
 - 나중에 이 브랜치를 Production에 올렸다가 되돌려야 하면:
-  1. Vercel 대시보드 → carelog → Deployments → 배포 `8xCLmqk9ZmVach9yFkDjhz9pTjkP`(커밋 `adad0de`) → **Promote to Production** (또는 현재 Production에서 **Instant Rollback**)
+  1. Vercel 대시보드 → carelog → Deployments → 배포 (당시 Production 배포)(커밋 `adad0de`) → **Promote to Production** (또는 현재 Production에서 **Instant Rollback**)
   2. Git은 force push 없이: `git revert -m 1 <병합 커밋>` 후 push
   3. migration 10을 적용한 뒤라도 기존 표·데이터는 바뀌지 않으므로 이전 앱(`adad0de`)이 그대로 동작합니다 (새 표·`visit_questions.prescription_id`는 이전 앱이 읽지 않음).
 

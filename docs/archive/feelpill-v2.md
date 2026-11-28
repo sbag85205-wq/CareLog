@@ -9,7 +9,7 @@
 | 항목 | 값 |
 | --- | --- |
 | GitHub `main` (= Production) | `adad0de` — 처방전 촬영·PDF 인식과 약 일괄 등록, 공개 /demo |
-| Production 배포 | Vercel `ax-2team/carelog` · 배포 ID `8xCLmqk9ZmVach9yFkDjhz9pTjkP` · 커밋 상태 success · `https://carelog-zeta.vercel.app/demo` 200 |
+| Production 배포 | Vercel 기존 `carelog` 프로젝트 (배포 ID 생략) · 커밋 상태 success · `https://carelog-zeta.vercel.app/demo` 200 |
 | 처방 이력 Preview | 브랜치 `carelog-prescription-history` · 커밋 `28452c3` · 배포 ID `HJKUGsfsNsJjoQWHnmN9zFKMam45` · 브랜치 주소는 Vercel 로그인(SSO)으로 302 |
 | 원격 브랜치 | `main`, `carelog-prescription-history` 두 개뿐 |
 | 로컬 작업 트리 | 변경 없음 (커밋하지 않는 `supabase/drafts/`만 있음) |
@@ -22,14 +22,14 @@
 - 운영 DB(`carelog-dev`)에는 migration 적용, 테스트 계정·데이터 생성, 수정, 삭제를 하지 않았습니다. 읽기 전용 조회 1회(표 존재 여부)만 했습니다.
   - 원격 E2E(`e2e-remote/`)는 테스트 계정을 만들기 때문에 실행하지 않았습니다. 화면 문구에 맞게 선택자만 고쳤습니다.
 - 병동 기능(통원·입원, 병동·호실, 식사, 생활 요청)은 `FEATURES.WARD = false`로 화면에서만 숨깁니다. 코드와 DB 기록은 그대로 있습니다.
-- `AX-Project-2`, Suolingo 등 다른 프로젝트는 건드리지 않았습니다.
+- 다른 프로젝트는 건드리지 않았습니다.
 
 ## 3. 되돌리는 방법
 
-- **지금 Production**: 계속 `adad0de` / `8xCLmqk9ZmVach9yFkDjhz9pTjkP`입니다. 되돌릴 것이 없습니다.
+- **지금 Production**: 계속 `adad0de` 배포입니다. 되돌릴 것이 없습니다.
 - **처방 이력 Preview로 돌아가기**: 브랜치 `carelog-prescription-history`(`28452c3`)를 그대로 쓰면 됩니다. Preview 배포 `HJKUGsfsNsJjoQWHnmN9zFKMam45`도 남아 있습니다.
 - **이 브랜치를 나중에 Production에 올렸다가 되돌릴 때**:
-  1. Vercel → carelog → Deployments → `8xCLmqk9ZmVach9yFkDjhz9pTjkP` → **Promote to Production** (또는 Instant Rollback)
+  1. Vercel → carelog → Deployments → (당시 Production 배포) → **Promote to Production** (또는 Instant Rollback)
   2. Git은 force push 없이 `git revert -m 1 <병합 커밋>` 후 push
   3. DB: migration 10·11은 추가 방식이라 이전 앱(`adad0de`)이 그대로 동작합니다. 새 표와 새 컬럼은 이전 앱이 읽지 않습니다.
 
