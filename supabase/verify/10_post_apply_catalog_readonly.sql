@@ -23,8 +23,8 @@ from (
     ('carelog_tables_21', (select count(*) = 21 from tbl), (select count(*)::text from tbl)),
     ('rls_enabled_all', not exists (select 1 from tbl where not relrowsecurity),
       (select coalesce(string_agg(relname, ', '), '없음') from tbl where not relrowsecurity)),
-    -- migration 5(28개) + 8(4개) + 9(1개, admin_users) + 10(10개, 처방 이력) + 11(4개, 복용 체크 3·선택 공유 1)의 정책 수와 정확히 일치해야 함
-    ('policies_count_47', (select count(*) = 47 from pg_policies where schemaname = 'public'),
+    -- migration 5(28개) + 8(4개) + 9(1개, admin_users) + 10(10개, 처방 이력) + 11(4개, 복용 체크 3·선택 공유 1) + 14(1개, 컨디션 기록 삭제)의 정책 수와 정확히 일치해야 함
+    ('policies_count_48', (select count(*) = 48 from pg_policies where schemaname = 'public'), -- migration 14: health_records_delete_self
       (select count(*)::text from pg_policies where schemaname = 'public')),
     ('anon_no_table_privileges',
       not exists (select 1 from tbl where has_table_privilege('anon', oid, 'select,insert,update,delete')),

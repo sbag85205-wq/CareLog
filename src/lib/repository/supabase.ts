@@ -493,6 +493,12 @@ export function createSupabaseRepository(
       }
       return saved;
     },
+    async deleteHealthRecord(id) {
+      const { data: rows, error } = await client.from("health_records").delete().eq("id", id).select("id");
+      if (error) throw toCareLogError(error);
+      ensureChanged(rows, "컨디션 기록");
+      if (data) set({ ...data, records: data.records.filter((r) => r.id !== id) });
+    },
 
     async setCareMode(patientId, mode, place = {}) {
       await rpc("set_care_mode", { p_patient_id: patientId, p_mode: mode, p_ward: place.ward ?? null, p_room: place.room ?? null });

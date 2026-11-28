@@ -1,7 +1,7 @@
 "use client";
 
 import { LogOut, type LucideIcon } from "lucide-react";
-import type { ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 import { Alert, cn, PButton, PCard, Wordmark } from "@/components/patient-ui/kit";
 import type { LoadState } from "@/lib/repository/supabase";
 
@@ -24,6 +24,7 @@ export function AppShell<T extends string>({
   userLabel,
   onLogout,
   logoutLabel = "로그아웃",
+  extraAction,
   topBar,
   sideNote,
   loadState,
@@ -40,6 +41,8 @@ export function AppShell<T extends string>({
   onLogout?: () => void;
   /** 로그아웃 버튼 문구 (공개 체험: '체험 끝내기') */
   logoutLabel?: string;
+  /** 로그아웃 앞 버튼 (공개 체험: '로그인 화면으로') — 좁은 화면에서는 맨 위 띠에 같은 버튼 */
+  extraAction?: { label: string; icon: LucideIcon; onClick: () => void };
   /** 화면 맨 위 띠 (공개 데모: 가상 데이터 표시·역할 전환) */
   topBar?: ReactNode;
   /** 화면 아래쪽 안내 문구 (데이터 출처·주의) */
@@ -67,6 +70,11 @@ export function AppShell<T extends string>({
               <span className="font-bold text-ink">{roleLabel}</span>
               {userLabel && <span className="hidden sm:inline"> · {userLabel}</span>}
             </p>
+            {extraAction && (
+              <PButton variant="ghost" size="sm" icon={extraAction.icon} className="max-sm:!hidden" onClick={extraAction.onClick}>
+                {extraAction.label}
+              </PButton>
+            )}
             {onLogout && (
               <PButton variant="ghost" size="sm" icon={LogOut} onClick={onLogout}>
                 {logoutLabel}
@@ -83,6 +91,7 @@ export function AppShell<T extends string>({
                   <NavItem key={t.id} label={t.label} active={active === t.id} onClick={() => go(t.id)} />
                 ))}
               </div>
+              <ActiveTabIntoView active={active} />
             </nav>
           )}
         </div>
@@ -107,6 +116,15 @@ export function AppShell<T extends string>({
       </main>
     </div>
   );
+}
+
+/** 좁은 화면 가로 스크롤 메뉴: 지금 화면의 탭이 가려지지 않게 보이는 곳으로 */
+function ActiveTabIntoView({ active }: { active: string }) {
+  useEffect(() => {
+    const el = document.querySelector<HTMLElement>('nav[aria-label="메뉴"] [aria-current="page"]');
+    el?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }, [active]);
+  return null;
 }
 
 function NavItem({ label, active, onClick }: { label: string; active: boolean; onClick: () => void }) {

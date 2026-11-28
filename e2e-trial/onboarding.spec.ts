@@ -68,6 +68,11 @@ test("로그인 화면에도 '로그인 없이 체험하기', 로그인 안 한 
   await expect(page).toHaveURL(/\/start$/);
   await page.goto("/my", { waitUntil: "networkidle" });
   await expect(page).toHaveURL(/\/start$/);
+  // 체험 시작 화면 → '로그인 화면으로' (진행 중 체험 없음 → 바로 이동, 아이디·비밀번호 자동 입력 없음)
+  await page.getByRole("button", { name: "로그인 화면으로" }).click();
+  await expect(page).toHaveURL(/\/login$/);
+  await expect(page.getByLabel("아이디")).toHaveValue("");
+  await expect(page.getByLabel("비밀번호", { exact: true })).toHaveValue("");
 });
 
 test("[PC] 첫 화면: 가운데 카드, 가로 넘침 없음", async ({ page }) => {

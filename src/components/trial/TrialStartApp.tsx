@@ -1,7 +1,6 @@
 "use client";
 
 import { ArrowRight, LogIn, Play, RotateCcw, ShieldCheck } from "lucide-react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { BottleIcon, ClipboardIcon, CloudMascot, NotebookIcon, type MascotVariant } from "@/components/patient-ui/illustrations";
@@ -9,6 +8,7 @@ import { Alert, cn, PButton } from "@/components/patient-ui/kit";
 import { BRAND } from "@/lib/brand";
 import { getBrowserClient } from "@/lib/supabase/browser";
 import { currentTrial, endTrial, startTrial } from "@/lib/trial-session";
+import { TrialEndSheet } from "./TrialSession";
 
 const STEPS: { title: string; body: string; mascot: MascotVariant; prop?: "bottle" | "notebook" | "clipboard" }[] = [
   {
@@ -46,6 +46,7 @@ export function TrialStartApp() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [resume, setResume] = useState<{ expiresAt: string } | null>(null);
+  const [loginOpen, setLoginOpen] = useState(false);
   const last = step === STEPS.length - 1;
   const s = STEPS[step];
 
@@ -154,13 +155,22 @@ export function TrialStartApp() {
           )}
         </div>
 
-        <p className="mt-6 text-center text-sm text-ink-soft">
-          병원에서 받은 아이디가 있나요?{" "}
-          <Link href="/login" className="inline-flex min-h-11 items-center gap-1 font-semibold text-brand-700 underline-offset-4 hover:underline">
-            <LogIn className="h-4 w-4" aria-hidden /> 로그인
-          </Link>
-        </p>
+        <div className="mt-6 rounded-[1.25rem] border border-white bg-white/70 px-4 py-3 text-center">
+          <p className="text-sm text-ink-soft">병원에서 받은 아이디가 있나요?</p>
+          <PButton
+            variant="secondary"
+            size="md"
+            icon={LogIn}
+            className="mt-2 w-full"
+            disabled={busy}
+            onClick={() => (resume ? setLoginOpen(true) : router.push("/login"))}
+          >
+            로그인 화면으로
+          </PButton>
+          {resume && <p className="mt-1.5 text-xs text-ink-soft">진행 중인 체험은 끝나고 체험 기록이 지워져요.</p>}
+        </div>
       </div>
+      <TrialEndSheet open={loginOpen} to="login" onClose={() => setLoginOpen(false)} />
     </main>
   );
 }

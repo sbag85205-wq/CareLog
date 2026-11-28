@@ -155,30 +155,28 @@ export async function fillCondition(page: Page | Locator, score: number) {
   await page.getByRole("group", { name: "소화 상태" }).getByRole("button", { name: "좋음" }).click();
 }
 
-/** 컨디션 기록 화면 열기: 진료 준비 → '최근 2주 컨디션 요약' 펼치기 → 컨디션 기록 열기 (오늘 날짜가 선택됨) */
+/** 컨디션 기록 화면 열기: '내 컨디션 관리' 메뉴 */
 export async function openConditionRecords(page: Page) {
-  await menu(page, "진료 준비").click();
-  const toggle = page.getByRole("button", { name: /^최근 2주 컨디션 요약/ });
-  if ((await toggle.getAttribute("aria-expanded")) === "false") await toggle.click();
-  await page.getByRole("button", { name: "컨디션 기록 열기" }).click();
+  await menu(page, "내 컨디션 관리").click();
+  await expect(page.getByRole("heading", { name: "내 컨디션 관리" })).toBeVisible();
 }
 
-/** 오늘 컨디션 기록 저장 */
+/** 오늘 컨디션 기록 저장 (기록 날짜 기본값 = 오늘) */
 export async function recordCondition(page: Page, score: number) {
   await openConditionRecords(page);
-  await page.getByRole("button", { name: /^이 날짜 (기록하기|의 기록 수정)$/ }).click();
-  const dlg = page.getByRole("dialog", { name: /기록 (작성|수정)$/ });
+  await page.getByRole("button", { name: "컨디션 기록하기" }).first().click();
+  const dlg = page.getByRole("dialog", { name: "컨디션 기록하기" });
   await fillCondition(dlg, score);
   await dlg.getByRole("button", { name: /^기록 (저장|수정)$/ }).click();
   await expect(dlg).toHaveCount(0);
-  await expect(page.getByRole("button", { name: "이 날짜의 기록 수정" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "이 날짜 기록 수정" })).toBeVisible();
 }
 
 /** 오늘 기록의 점수 확인 (창을 열어 보고 닫음) */
 export async function expectTodayCondition(page: Page, score: number) {
   await openConditionRecords(page);
-  await page.getByRole("button", { name: "이 날짜의 기록 수정" }).click();
-  const dlg = page.getByRole("dialog", { name: /기록 수정$/ });
+  await page.getByRole("button", { name: "컨디션 기록하기" }).first().click();
+  const dlg = page.getByRole("dialog", { name: "컨디션 기록하기" });
   await expect(dlg.getByRole("group", { name: "오늘 컨디션" }).getByRole("button", { name: new RegExp(`^${score}점`) })).toHaveAttribute("aria-pressed", "true");
   await dlg.getByRole("button", { name: "닫기" }).click();
   await expect(dlg).toHaveCount(0);

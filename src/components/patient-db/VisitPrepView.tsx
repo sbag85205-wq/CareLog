@@ -1,6 +1,6 @@
 "use client";
 
-import { CalendarDays, ChartNoAxesColumn, FileText, MessageCircleQuestion, Pencil, Pill, Plus, Presentation, Trash2, TriangleAlert } from "lucide-react";
+import { CalendarDays, FileText, MessageCircleQuestion, Pencil, Pill, Plus, Presentation, Trash2, TriangleAlert } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { PageTitle } from "@/components/patient-ui/AppShell";
 import { Disclosure } from "@/components/patient-ui/Disclosure";
@@ -10,7 +10,7 @@ import { VisitShow } from "@/components/rx/RxDetail";
 import { DrugImage } from "@/components/rx/DrugImage";
 import { VisitSummary } from "@/components/rx/VisitSummary";
 import { useAsyncAction } from "@/hooks/useAsyncAction";
-import { addDays, formatDateTime, formatLongKoreanDate } from "@/lib/date";
+import { formatDateTime, formatLongKoreanDate } from "@/lib/date";
 import type { SupabaseRepository } from "@/lib/repository/supabase";
 import {
   activeItems,
@@ -25,30 +25,24 @@ import {
 } from "@/lib/rx/model";
 import { nextVisitView } from "@/lib/next-visit";
 import { DEPARTMENTS } from "@/lib/rx/model";
-import { summarizeRecent } from "@/lib/visit-summary";
-import type { HealthRecord, Patient, VisitQuestion } from "@/types";
+import type { Patient, VisitQuestion } from "@/types";
 
 /** 진료 준비: 다음 진료일 · 최근 2주 요약 · 의사에게 물어볼 질문 */
 export function VisitPrepView({
   patient,
-  records,
   questions,
   today,
   repo,
   rx,
-  onRecords,
   editVisit,
 }: {
   /** 홈의 '일정 등록'으로 들어오면 다음 진료 입력을 바로 엶 */
   editVisit?: boolean;
   patient: Patient;
-  records: HealthRecord[];
   questions: VisitQuestion[];
   today: string;
   repo: SupabaseRepository;
   rx?: RxSnapshot | null;
-  /** 건강 기록(컨디션) 화면 열기 */
-  onRecords?: () => void;
 }) {
   const [showId, setShowId] = useState<string | null>(null);
   const [summaryOpen, setSummaryOpen] = useState(false);
@@ -64,10 +58,6 @@ export function VisitPrepView({
   const recent = rx?.available ? sortPrescriptions(rx.prescriptions).slice(0, 4) : [];
   const shown = rx?.prescriptions.find((p) => p.id === showId);
   const visit = nextVisitView(patient, today);
-  const s = summarizeRecent(records, 14, today);
-  const thisWeek = summarizeRecent(records, 7, today);
-  const lastWeek = summarizeRecent(records, 7, addDays(today, -7));
-  const painDiff = thisWeek.avgPain !== "-" && lastWeek.avgPain !== "-" ? Math.round((Number(thisWeek.avgPain) - Number(lastWeek.avgPain)) * 10) / 10 : null;
 
   return (
     <div className="space-y-5">
@@ -204,33 +194,6 @@ export function VisitPrepView({
               )}
             </Disclosure>
           )}
-          <Disclosure
-            title="최근 2주 컨디션 요약"
-            aria-label="최근 2주 요약"
-            summary={`${formatLongKoreanDate(addDays(today, -13), false).replace(/ \S+요일$/, "")} – ${formatLongKoreanDate(today, false).replace(/ \S+요일$/, "")} · 기록 ${s.count}/14일`}
-            defaultOpen={false}
-            rememberKey="visit.condition"
-          >
-            <dl className="divide-y divide-line">
-              <Row label="기록한 날" value={`${s.count} / 14일`} />
-              <Row label="평균 컨디션" value={s.avgCondition === "-" ? "—" : `${s.avgCondition} / 5점`} strong />
-              <Row
-                label="통증 변화"
-                value={
-                  s.avgPain === "-"
-                    ? "—"
-                    : `평균 ${s.avgPain}점${painDiff === null ? "" : painDiff === 0 ? " · 지난주와 같음" : ` · 지난주보다 ${Math.abs(painDiff).toFixed(1)}점 ${painDiff > 0 ? "증가" : "감소"}`}`
-                }
-              />
-              <Row label="자주 기록한 증상" value={s.topSymptoms.length ? s.topSymptoms.map(([n, c]) => `${n} ${c}일`).join(" · ") : "없음"} />
-            </dl>
-            <p className="mt-3 text-xs text-ink-soft">진료 때 이 요약을 의료진에게 보여 주세요. 의료적 판단은 의료진과 상담해 주세요.</p>
-            {onRecords && (
-              <PButton size="sm" variant="ghost" icon={ChartNoAxesColumn} className="mt-2" onClick={onRecords}>
-                컨디션 기록 열기
-              </PButton>
-            )}
-          </Disclosure>
         </div>
         <div className="space-y-5">
           <QuestionsCard patientId={patient.id} questions={questions} repo={repo} rx={rx} />
@@ -268,15 +231,6 @@ function KeyRow({ icon: Icon, label, children }: { icon: typeof Pill; label: str
         {label}
       </dt>
       <dd className="mt-1 text-sm break-words text-ink-soft">{children}</dd>
-    </div>
-  );
-}
-
-function Row({ label, value, strong }: { label: string; value: string; strong?: boolean }) {
-  return (
-    <div className="grid grid-cols-[7.5rem_1fr] gap-3 py-3 text-sm">
-      <dt className="text-ink-soft">{label}</dt>
-      <dd className={cn("font-bold break-keep", strong ? "text-brand-700" : "text-ink")}>{value}</dd>
     </div>
   );
 }

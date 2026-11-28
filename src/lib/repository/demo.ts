@@ -97,6 +97,7 @@ export function createDemoRepository(local: LocalRepository, role: DemoRole): Su
     load: async () => {},
 
     upsertHealthRecord: (i) => local.upsertHealthRecord(i),
+    deleteHealthRecord: (id) => local.deleteHealthRecord(id),
     setCareMode: (pid, mode) => local.setCareMode(pid, mode),
     addVisitQuestion: (pid, text, rx) => local.addVisitQuestion(pid, text, rx),
     updateVisitQuestion: (id, text) => local.updateVisitQuestion(id, text),

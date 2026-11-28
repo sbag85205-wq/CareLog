@@ -215,6 +215,13 @@ export function createLocalStorageRepository(options: LocalRepositoryOptions = {
       }, false);
     },
 
+    deleteHealthRecord(id) {
+      return write<void>((cur) => {
+        if (!cur.records.some((r) => r.id === id)) throw new CareLogError("not_found", "기록을 찾을 수 없습니다.");
+        return { result: undefined, mutate: (d) => ({ ...d, records: d.records.filter((r) => r.id !== id) }) };
+      }, false);
+    },
+
     setCareMode(patientId, mode) {
       return write<void>((cur) => {
         const patient = cur.patients.find((p) => p.id === patientId);

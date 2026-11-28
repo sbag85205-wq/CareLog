@@ -1,10 +1,11 @@
 "use client";
 
-import { CalendarCheck, HeartPulse, House, Pill, UsersRound } from "lucide-react";
+import { Activity, CalendarCheck, HeartPulse, House, LogIn, Pill, UsersRound } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { MealsSection, RequestsSection } from "@/components/patient-db/CareSections";
 import { PatientConditionForm } from "@/components/patient-db/PatientConditionForm";
 import { PatientRecordsView } from "@/components/patient-db/PatientRecordsView";
+import { ConditionView } from "@/components/patient-db/ConditionView";
 import { VisitPrepView } from "@/components/patient-db/VisitPrepView";
 import { AppShell, type ShellTab } from "@/components/patient-ui/AppShell";
 import { BodyView } from "@/components/rx/BodyView";
@@ -28,12 +29,13 @@ import { admissionsOf, questionsOf, recordsOf } from "@/lib/selectors";
 import type { Admission, CareMode, HealthRecord, Patient } from "@/types";
 
 /** records(건강 기록·컨디션)는 메뉴에서 빼고 진료 준비에서 열 수 있게 보존 */
-export type PatientTab = "home" | "meds" | "body" | "share" | "visit" | "records";
+export type PatientTab = "home" | "meds" | "body" | "condition" | "share" | "visit" | "records";
 type Tab = PatientTab;
 export const PATIENT_TABS: ShellTab<Tab>[] = [
   { id: "home", label: "홈", icon: House },
   { id: "meds", label: "나의 약 기록", icon: Pill },
   { id: "body", label: "내 몸의 반응", icon: HeartPulse },
+  { id: "condition", label: "내 컨디션 관리", icon: Activity },
   { id: "share", label: "함께 보기", icon: UsersRound },
   { id: "visit", label: "진료 준비", icon: CalendarCheck },
 ];
@@ -44,7 +46,7 @@ export function MyRecordsApp() {
   const [tab, setTab] = useState<Tab>("home");
   // 로그인 없는 공개 체험 세션인지 (익명 세션 + trial_status)
   const trial = useTrialSession(ready);
-  const [endOpen, setEndOpen] = useState(false);
+  const [endOpen, setEndOpen] = useState<false | "start" | "login">(false);
   const patient = snapshot?.patients[0];
   // 처방 이력 (본인 세션 → RLS). migration 10 이 없는 DB에서는 '준비 중'으로 알리고 기존 기능 유지
   const rxStore = useMemo(() => (ready ? createSupabaseRxStore(getBrowserClient()!) : null), [ready]);
@@ -59,9 +61,14 @@ export function MyRecordsApp() {
       onTab={setTab}
       roleLabel={trial.active ? "체험 방문자" : "가상 환자"}
       userLabel={patient?.name}
-      onLogout={trial.active ? () => setEndOpen(true) : () => void logout()}
+      onLogout={trial.active ? () => setEndOpen("start") : () => void logout()}
       logoutLabel={trial.active ? "체험 끝내기" : undefined}
-      topBar={trial.active && trial.expiresAt ? <TrialBar expiresAt={trial.expiresAt} onEnd={() => setEndOpen(true)} /> : undefined}
+      extraAction={trial.active ? { label: "로그인 화면으로", icon: LogIn, onClick: () => setEndOpen("login") } : undefined}
+      topBar={
+        trial.active && trial.expiresAt ? (
+          <TrialBar expiresAt={trial.expiresAt} onEnd={() => setEndOpen("start")} onLogin={() => setEndOpen("login")} />
+        ) : undefined
+      }
       loadState={loadState}
       onRetry={() => void repo?.load()}
       ready={ready && Boolean(patient)}
@@ -75,7 +82,7 @@ export function MyRecordsApp() {
           </RxStoreProvider>
         </RepositoryProvider>
       )}
-      <TrialEndSheet open={endOpen} onClose={() => setEndOpen(false)} />
+      <TrialEndSheet key={endOpen || "closed"} open={Boolean(endOpen)} to={endOpen || "start"} onClose={() => setEndOpen(false)} />
     </AppShell>
   );
 }
@@ -138,6 +145,9 @@ export function PatientTabs({
         />
       );
       break;
+    case "condition":
+      body = <ConditionView patient={patient} records={records} today={today} repo={repo} />;
+      break;
     case "meds":
       body = (
         <MedRecordsView
@@ -172,12 +182,10 @@ export function PatientTabs({
           key={visitNav.n}
           editVisit={visitNav.edit}
           patient={patient}
-          records={records}
           questions={questionsOf(snapshot, patient.id)}
           today={today}
           repo={repo}
           rx={rx}
-          onRecords={() => go("records")}
         />
       );
       break;

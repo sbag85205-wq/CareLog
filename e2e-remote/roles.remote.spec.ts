@@ -134,8 +134,8 @@ test("1. 환자 A: 지금 복용 중 홈 → 오늘 기록 → 내 약 → 진�
   await expectNoHorizontalOverflow(page);
 
   // 건강 기록
-  await openConditionRecords(page); // 건강 기록은 메뉴에서 빠지고 진료 준비 → 최근 2주 컨디션 요약에서 (이미 펼쳐져 있으면 그대로)
-  await expect(page.getByRole("heading", { name: "건강 기록" })).toBeVisible();
+  await openConditionRecords(page); // 건강 기록은 '내 컨디션 관리' 메뉴에서
+  await expect(page.getByTestId("condition-chart")).toBeVisible();
   await shot(page, "m-patient-records");
   await expectNoHorizontalOverflow(page);
 

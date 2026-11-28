@@ -115,11 +115,11 @@ test("진료 준비: 핵심 정보 한 장 + 상세 섹션 접기·펼치기", a
   await expect(key.getByText(/경험했다고 기록함/)).toBeVisible();
   await expect(key.getByRole("button", { name: "진료용 요약 열기" })).toBeVisible();
 
-  // 기본: 복용 중·불편 경험은 펼침, 이전 처방·2주 요약은 접힘
+  // 기본: 복용 중·불편 경험은 펼침, 이전 처방은 접힘 · 컨디션 요약은 '내 컨디션 관리'로 옮김
   await expect(page.getByRole("button", { name: /^현재 복용 중이라고 기록한 약/ })).toHaveAttribute("aria-expanded", "true");
   const history = page.getByRole("button", { name: /^진료 때 보여주기 · 이전 처방 이력/ });
   await expect(history).toHaveAttribute("aria-expanded", "false");
-  await expect(page.getByRole("button", { name: /^최근 2주 컨디션 요약/ })).toHaveAttribute("aria-expanded", "false");
+  await expect(page.getByRole("button", { name: /^최근 2주 컨디션 요약/ })).toHaveCount(0);
   await history.click();
   // 최근 4건만 보여 줌 (가장 오래된 이비인후과 처방은 진료 핵심의 '최근 처방'이 아님)
   await page

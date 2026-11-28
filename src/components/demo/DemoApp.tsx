@@ -1,6 +1,6 @@
 "use client";
 
-import { RotateCcw, ShieldCheck, Stethoscope, User, Users } from "lucide-react";
+import { LogIn, RotateCcw, ShieldCheck, Stethoscope, User, Users } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState, useSyncExternalStore } from "react";
 import { GUARDIAN_TABS, GuardianHome } from "@/components/care-team/GuardianApp";
@@ -156,7 +156,10 @@ function DemoBar({ role, onRole, onReset }: { role: DemoRole; onRole: (r: DemoRo
             </span>
             <span className="hidden text-sm text-brand-900 sm:inline">로그인 없이 체험 · 이 브라우저에만 저장돼요</span>
           </div>
-          <span className="lg:hidden">
+          <span className="flex items-center gap-1 lg:hidden">
+            <span className="max-sm:hidden">
+              <LoginLink />
+            </span>
             <PButton variant="ghost" size="sm" icon={RotateCcw} onClick={onReset}>
               초기화
             </PButton>
@@ -185,17 +188,31 @@ function DemoBar({ role, onRole, onReset }: { role: DemoRole; onRole: (r: DemoRo
               </button>
             ))}
           </div>
-          <span className="hidden lg:block">
+          <span className="hidden items-center gap-1 lg:flex">
+            <LoginLink />
             <PButton variant="secondary" size="sm" icon={RotateCcw} onClick={onReset}>
               데모 데이터 초기화
             </PButton>
           </span>
         </div>
-        <p className="text-xs text-brand-900 sm:hidden">로그인 없이 체험 · 이 브라우저에만 저장돼요 · 실제 의료정보 아님</p>
+        <div className="flex items-center justify-between gap-2 sm:hidden">
+          <p className="min-w-0 text-xs text-brand-900">로그인 없이 체험 · 이 브라우저에만 저장돼요 · 실제 의료정보 아님</p>
+          <LoginLink />
+        </div>
       </div>
-      <p className="sr-only">
-        실제 계정으로 쓰려면 <Link href="/login">로그인</Link>
-      </p>
     </div>
+  );
+}
+
+/** 데모 → 실제 로그인 화면 (데모 기록은 이 브라우저에만 남고 서버 세션은 없음) */
+function LoginLink() {
+  return (
+    <Link
+      href="/login"
+      className="inline-flex min-h-10 items-center gap-1.5 rounded-xl px-3 text-sm font-semibold whitespace-nowrap text-brand-800 hover:bg-white/70"
+    >
+      <LogIn className="h-4 w-4" aria-hidden />
+      로그인 화면으로
+    </Link>
   );
 }

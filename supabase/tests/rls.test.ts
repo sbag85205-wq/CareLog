@@ -113,12 +113,11 @@ describe("1·7. 환자는 자신의 건강기록만 작성·수정", () => {
       await expectFail(as(db, patientA, `insert into public.health_records (patient_id, record_date, condition, pain, fatigue, sleep, meal_intake, digestion, recorded_in) values ($1, '2026-01-02', 3, 0, 1, 1, 0, 'good', 'outpatient')`, [pidB])),
     ).toMatch(/row-level security/);
   });
-  it("다른 환자 기록 조회 0건, 수정 0건, 삭제 불가", async () => {
+  it("다른 환자 기록 조회 0건, 수정 0건, 삭제 0건 (본인 기록 삭제는 migration 14 — health-record-delete.test.ts)", async () => {
     expect(await count(patientA, "select * from public.health_records where patient_id = $1", [pidB])).toBe(0);
     const updated = await as(db, patientA, "update public.health_records set memo = '변조' where patient_id = $1 returning id", [pidB]);
     expect(updated).toEqual([]);
-    expect(await expectFail(as(db, patientA, "delete from public.health_records where patient_id = $1", [pidB]))).toMatch(/permission denied/);
-    expect(await expectFail(as(db, patientA, "delete from public.health_records where patient_id = $1", [pidA]))).toMatch(/permission denied/);
+    expect(await as(db, patientA, "delete from public.health_records where patient_id = $1 returning id", [pidB])).toEqual([]);
     // 환자 B의 기록은 그대로
     expect((await as<{ memo: string }>(db, "superuser", "select memo from public.health_records where patient_id = $1", [pidB]))[0].memo).toBe("(가상) 메모");
   });

@@ -44,6 +44,8 @@ export interface CareLogRepository {
   subscribe(listener: () => void): () => void;
 
   upsertHealthRecord(input: HealthRecordInput): Promise<HealthRecord>;
+  /** 컨디션 기록 삭제 — 환자 본인 기록만 (DB: migration 14 정책) */
+  deleteHealthRecord(id: string): Promise<void>;
   /** 환자 자기기록 모드 전환. 입원으로 바꾸면 새 입원 이력, 통원으로 바꾸면 진행 중인 입원에 퇴원일 기록 */
   setCareMode(patientId: string, mode: CareMode): Promise<void>;
 

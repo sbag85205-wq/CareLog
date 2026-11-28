@@ -1,6 +1,7 @@
 "use client";
 
-import { Check } from "lucide-react";
+import { Check, Play } from "lucide-react";
+import { TRIAL_ENDED_KEY } from "@/components/trial/TrialSession";
 import { isTrialSite } from "@/lib/trial";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -19,6 +20,17 @@ export function PatientLoginApp() {
   const [password, setPassword] = useState("");
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // 체험에서 '로그인 화면으로' 왔을 때 한 번 안내 (체험 기록은 이미 지워짐)
+  const [trialEnded, setTrialEnded] = useState(false);
+  useEffect(() => {
+    try {
+      if (sessionStorage.getItem(TRIAL_ENDED_KEY)) {
+        sessionStorage.removeItem(TRIAL_ENDED_KEY);
+        // 저장소는 브라우저에만 — 첫 그림 뒤에 표시 (개발 모드 이중 실행에서도 한 번 읽은 값으로)
+        requestAnimationFrame(() => setTrialEnded(true));
+      }
+    } catch {}
+  }, []);
 
   // 이미 로그인되어 있으면 서버가 확인한 역할의 화면으로
   useEffect(() => {
@@ -92,6 +104,12 @@ export function PatientLoginApp() {
               <LeafIllustration className="absolute top-12 -right-1 h-28 w-24 lg:hidden" />
             </div>
 
+            {trialEnded && (
+              <p role="status" className="mt-6 flex items-start gap-2 rounded-[0.875rem] border border-mint-200/70 bg-mint-50 px-3 py-2.5 text-sm font-semibold text-mint-700">
+                <Check className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
+                체험을 끝냈어요. 체험에서 남긴 가상 기록은 모두 지워졌어요.
+              </p>
+            )}
             {!configured ? (
               <div className="mt-8 space-y-3">
                 <Alert>{PATIENT_AUTH_MESSAGES.notConfigured}</Alert>
@@ -137,10 +155,13 @@ export function PatientLoginApp() {
                 </Link>
               </p>
               {isTrialSite() && (
-                <p>
+                <p className="pb-1">
                   아이디가 없나요?{" "}
-                  <Link href="/start" className="font-semibold text-brand-700 underline underline-offset-4">
-                    로그인 없이 체험하기
+                  <Link
+                    href="/start"
+                    className="ml-1 inline-flex min-h-11 items-center gap-1 rounded-xl border border-brand-200 bg-brand-50 px-3 font-semibold text-brand-800 hover:bg-brand-100"
+                  >
+                    <Play className="h-4 w-4" aria-hidden /> 로그인 없이 체험하기
                   </Link>
                 </p>
               )}
