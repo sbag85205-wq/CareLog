@@ -1,6 +1,6 @@
 "use client";
 
-import { Activity, CalendarCheck, HeartPulse, House, LogIn, Pill, UsersRound } from "lucide-react";
+import { Activity, CalendarCheck, HeartPulse, House, Pill, UsersRound } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { MealsSection, RequestsSection } from "@/components/patient-db/CareSections";
 import { PatientConditionForm } from "@/components/patient-db/PatientConditionForm";
@@ -61,9 +61,8 @@ export function MyRecordsApp() {
       onTab={setTab}
       roleLabel={trial.active ? "체험 방문자" : "가상 환자"}
       userLabel={patient?.name}
-      onLogout={trial.active ? () => setEndOpen("start") : () => void logout()}
-      logoutLabel={trial.active ? "체험 끝내기" : undefined}
-      extraAction={trial.active ? { label: "로그인 화면으로", icon: LogIn, onClick: () => setEndOpen("login") } : undefined}
+      // 공개 체험: '로그인 화면으로'·'체험 끝내기'는 맨 위 체험 띠에 (헤더에 겹쳐 두면 PC에서 메뉴가 밀려남)
+      onLogout={trial.active ? undefined : () => void logout()}
       topBar={
         trial.active && trial.expiresAt ? (
           <TrialBar expiresAt={trial.expiresAt} onEnd={() => setEndOpen("start")} onLogin={() => setEndOpen("login")} />

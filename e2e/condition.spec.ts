@@ -144,9 +144,18 @@ test("[PC] 내 컨디션 관리 · 메뉴 한 줄 · 가로 넘침 없음", asyn
   await openApp(page);
   await menu(page, "내 컨디션 관리").click();
   await expect(page.getByTestId("condition-chart").locator(".recharts-line").first()).toBeVisible();
-  const navBox = await page.getByRole("navigation", { name: "메뉴" }).boundingBox();
-  const logo = await page.getByRole("banner").boundingBox();
-  expect(navBox!.y).toBeLessThan(logo!.y + logo!.height); // 헤더 한 줄 안
+  // 메뉴 6개가 모두 화면 안에 보임 (가로 스크롤로 숨지 않음) — 1366 · 1024
+  for (const w of [1366, 1024]) {
+    await page.setViewportSize({ width: w, height: 900 });
+    const nav = page.getByRole("navigation", { name: "메뉴" });
+    const navBox = (await nav.boundingBox())!;
+    for (const b of await nav.getByRole("button").all()) {
+      const bb = (await b.boundingBox())!;
+      expect(bb.x).toBeGreaterThanOrEqual(navBox.x - 1);
+      expect(bb.x + bb.width).toBeLessThanOrEqual(Math.min(navBox.x + navBox.width, w) + 1);
+    }
+  }
+  await page.setViewportSize({ width: 1366, height: 900 });
   await page.screenshot({ path: "test-results/shots/pc-condition.png", fullPage: true });
   await menu(page, "진료 준비").click();
   await page.screenshot({ path: "test-results/shots/pc-visit-prep.png", fullPage: true });

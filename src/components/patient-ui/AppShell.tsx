@@ -24,7 +24,6 @@ export function AppShell<T extends string>({
   userLabel,
   onLogout,
   logoutLabel = "로그아웃",
-  extraAction,
   topBar,
   sideNote,
   loadState,
@@ -41,8 +40,6 @@ export function AppShell<T extends string>({
   onLogout?: () => void;
   /** 로그아웃 버튼 문구 (공개 체험: '체험 끝내기') */
   logoutLabel?: string;
-  /** 로그아웃 앞 버튼 (공개 체험: '로그인 화면으로') — 좁은 화면에서는 맨 위 띠에 같은 버튼 */
-  extraAction?: { label: string; icon: LucideIcon; onClick: () => void };
   /** 화면 맨 위 띠 (공개 데모: 가상 데이터 표시·역할 전환) */
   topBar?: ReactNode;
   /** 화면 아래쪽 안내 문구 (데이터 출처·주의) */
@@ -61,20 +58,15 @@ export function AppShell<T extends string>({
     <div className="min-h-dvh bg-ivory text-ink">
       {topBar}
       <header className="no-print sticky top-0 z-30 border-b border-line/80 bg-white/85 backdrop-blur-md">
-        <div className="mx-auto flex max-w-[1160px] flex-wrap items-center gap-x-6 px-4 sm:px-6 lg:flex-nowrap lg:px-8">
+        <div className="mx-auto flex max-w-[1160px] flex-wrap items-center gap-x-6 px-4 sm:px-6 lg:px-8 xl:flex-nowrap">
           <div className="order-1 flex min-h-16 min-w-0 items-center">
             <Wordmark />
           </div>
-          <div className="order-2 ml-auto flex shrink-0 items-center gap-2 lg:order-3">
+          <div className="order-2 ml-auto flex shrink-0 items-center gap-2 xl:order-3">
             <p className="text-right text-xs leading-tight text-ink-soft max-[359px]:hidden sm:text-sm">
               <span className="font-bold text-ink">{roleLabel}</span>
               {userLabel && <span className="hidden sm:inline"> · {userLabel}</span>}
             </p>
-            {extraAction && (
-              <PButton variant="ghost" size="sm" icon={extraAction.icon} className="max-sm:!hidden" onClick={extraAction.onClick}>
-                {extraAction.label}
-              </PButton>
-            )}
             {onLogout && (
               <PButton variant="ghost" size="sm" icon={LogOut} onClick={onLogout}>
                 {logoutLabel}
@@ -84,7 +76,7 @@ export function AppShell<T extends string>({
           {showTabs && (
             <nav
               aria-label="메뉴"
-              className="scrollbar-none order-3 -mx-4 w-[calc(100%+2rem)] overflow-x-auto px-4 pb-2 sm:-mx-6 sm:w-[calc(100%+3rem)] sm:px-6 lg:order-2 lg:mx-0 lg:w-auto lg:flex-1 lg:px-0 lg:pb-0"
+              className="scrollbar-none order-3 -mx-4 w-[calc(100%+2rem)] overflow-x-auto px-4 pb-2 sm:-mx-6 sm:w-[calc(100%+3rem)] sm:px-6 lg:-mx-8 lg:w-[calc(100%+4rem)] lg:px-8 xl:order-2 xl:mx-0 xl:w-auto xl:flex-1 xl:px-0 xl:pb-0"
             >
               <div className="flex w-max gap-1">
                 {tabs.map((t) => (
