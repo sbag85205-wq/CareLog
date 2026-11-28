@@ -42,11 +42,16 @@ async function browserVisitor(browser: Browser) {
   await page.getByRole("button", { name: "체험 시작하기" }).click();
   await expect(page).toHaveURL(/\/my$/, { timeout: 30_000 });
   await expect(page.getByText("나한테 어땠더라?")).toBeVisible();
-  const uid = await page.evaluate(() => {
-    const k = Object.keys(localStorage).find((x) => x.includes("auth-token"));
-    return k ? (JSON.parse(localStorage.getItem(k) ?? "{}").user?.id ?? null) : null;
-  });
-  if (uid) anonIds.add(uid);
+  // 세션은 쿠키(@supabase/ssr, 'base64-' + 조각 .0 .1 …)에 있음 → 정리할 익명 계정 ID 기록
+  const parts = (await ctx.cookies())
+    .filter((c) => /auth-token(\.\d+)?$/.test(c.name))
+    .sort((x, y) => x.name.localeCompare(y.name, "en", { numeric: true }))
+    .map((c) => c.value)
+    .join("");
+  const raw = parts.startsWith("base64-") ? Buffer.from(parts.slice(7), "base64url").toString("utf8") : decodeURIComponent(parts);
+  const uid = (JSON.parse(raw || "{}") as { user?: { id?: string } }).user?.id;
+  if (!uid) throw new Error("체험 방문자 세션 ID를 찾지 못함 (정리를 위해 필요)");
+  anonIds.add(uid);
   return { ctx, page };
 }
 
@@ -59,7 +64,9 @@ test.afterAll(async () => {
   await cleanupExpiredTrials(admin, 500); // 정리 끝난 익명 체험 계정 삭제
   for (const id of anonIds) {
     const { data } = await admin.auth.admin.getUserById(id);
-    if (data?.user?.is_anonymous) await admin.auth.admin.deleteUser(id); // 이 테스트가 만든 익명 계정만
+    if (!data?.user?.is_anonymous) continue; // 이 테스트가 만든 익명 계정만
+    await admin.from("patients").delete().eq("profile_id", id); // 끝내지 못한 체험 기록이 남았으면 먼저
+    await admin.auth.admin.deleteUser(id);
   }
   await cleanup();
 });
@@ -98,10 +105,12 @@ test("1. 화면: 방문자 두 명이 각자 '체험 시작하기' → 예시 �
   await a.page.getByLabel("제품명·성분으로 찾기").fill("체험방문자A약");
   await expect(a.page.getByRole("region", { name: "찾은 약" }).getByRole("heading", { name: "찾은 약 · 1개" })).toBeVisible();
 
-  // 체험 끝내기 → 기록 삭제 → /start
-  await a.page.getByRole("button", { name: "체험 끝내기" }).first().click();
-  await a.page.getByRole("button", { name: "기록 지우고 끝내기" }).click();
-  await expect(a.page).toHaveURL(/\/start$/);
+  // 체험 끝내기 → 기록 삭제 → /start (B도 끝내 정리 대상이 되게)
+  for (const v of [a, b]) {
+    await v.page.getByRole("button", { name: "체험 끝내기" }).first().click();
+    await v.page.getByRole("button", { name: "기록 지우고 끝내기" }).click();
+    await expect(v.page).toHaveURL(/\/start$/);
+  }
   await a.ctx.close();
   await b.ctx.close();
 });

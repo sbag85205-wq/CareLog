@@ -65,8 +65,8 @@ test("1. 환자 A: 지금 복용 중 홈 → 오늘 기록 → 내 약 → 진�
   const page = await newPage(browser);
   await patientLogin(page, A);
 
-  // 새 홈: 지금 복용 중 중심, 병동 기능 없음
-  await expect(page.getByRole("heading", { name: "지금 복용 중" })).toBeVisible();
+  // 새 홈: 히어로 · 오늘 한눈에 4칸 · 오늘 복용 체크, 병동 기능 없음
+  await expect(page.getByRole("region", { name: "오늘 한눈에" }).getByRole("button", { name: /^지금 복용 중 \d+개$/ })).toBeVisible();
   await expect(page.getByRole("group", { name: "이용 모드" })).toHaveCount(0);
   await expect(page.getByText("오늘의 식사")).toHaveCount(0);
 
@@ -200,7 +200,8 @@ test("3. 담당 간호사 S1: 담당 환자·공유 질문·검토 저장 (생�
 test("4. 환자 A 재로그인: 기록·약·질문 유지, 검토 메모는 안 보임 → G3 공유 철회", async ({ browser }) => {
   const page = await newPage(browser);
   await patientLogin(page, A);
-  await expect(page.getByLabel(`복용 중: ${MED_PUBLIC}`)).toBeVisible(); // 직접 추가한 약도 홈에
+  // 직접 추가한 약도 홈 '지금 복용 중' 개수에 포함 (목록은 나의 약 기록에서)
+  await expect(page.getByRole("region", { name: "오늘 한눈에" }).getByRole("button", { name: /^지금 복용 중 [1-9]\d*개$/ })).toBeVisible();
   await expectTodayCondition(page, 4);
   await expect(page.getByText("(가상) 내부 검토 메모")).toHaveCount(0);
   await openLegacyMeds(page); // 예전 방식 약은 접힌 영역 안
