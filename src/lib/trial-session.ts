@@ -62,6 +62,7 @@ export async function startTrial(client: SupabaseClient): Promise<TrialResult> {
 export async function endTrial(client: SupabaseClient): Promise<void> {
   const { data } = await client.auth.getSession();
   if (data.session?.user?.is_anonymous) await client.rpc("end_trial");
-  await fetch("/api/patient-auth/logout", { method: "POST", credentials: "same-origin" }).catch(() => undefined);
+  // keepalive: 화면 이동과 겹쳐도 서버 로그아웃 요청이 끊기지 않게
+  await fetch("/api/patient-auth/logout", { method: "POST", credentials: "same-origin", keepalive: true }).catch(() => undefined);
   await client.auth.signOut();
 }
