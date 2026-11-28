@@ -21,11 +21,9 @@
 </div>
 
 <p align="center">
-  <img src="docs/screenshots/desktop/home.webp" alt="CareLog 홈 (PC)" width="66%" />
-  &nbsp;
-  <img src="docs/screenshots/mobile/home.webp" alt="CareLog 홈 (모바일)" width="23%" />
+  <img src="docs/screenshots/desktop/overview-home.webp" alt="CareLog 홈 (PC)" width="73%" />&nbsp;&nbsp;<img src="docs/screenshots/mobile/overview-home.webp" alt="CareLog 홈 (모바일)" width="20.5%" />
 </p>
-<p align="center"><sub>실제 공개 사이트에서 체험 세션으로 캡처한 화면 (가상 데이터)</sub></p>
+<p align="center"><sub>실제 공개 사이트에서 체험 세션으로 캡처한 화면 (가상 데이터) · 왼쪽 PC, 오른쪽 모바일</sub></p>
 
 > [!IMPORTANT]
 > CareLog는 **개인의 복용 경험과 건강 기록을 정리해 진료 때 참고하도록 돕는 서비스**입니다. 약을 추천하거나 효과·부작용을 판정하지 않으며, 의료진의 진단이나 처방을 대체하지 않습니다.
@@ -100,9 +98,10 @@ CareLog는 "언제 약을 먹을지" 알려 주는 복약 알림 앱이 아닙�
 
 ### 로그인 없이 체험하기 (권장)
 
-| 1. 접속 | 2. 체험 시작 | 3. 홈 |
-| --- | --- | --- |
-| <img src="docs/screenshots/desktop/start-intro.webp" alt="체험 시작 화면 - 구름이 소개" /> | <img src="docs/screenshots/desktop/start-begin-trial.webp" alt="체험 시작하기 버튼" /> | <img src="docs/screenshots/desktop/home-hero.webp" alt="체험 홈 히어로" /> |
+<table>
+  <tr><th width="50%">1. 구름이 소개 (첫 화면)</th><th width="50%">2. 체험 시작하기</th></tr>
+  <tr><td valign="top"><img src="docs/screenshots/desktop/start-intro.webp" alt="체험 시작 화면 - 구름이 소개" width="100%" /></td><td valign="top"><img src="docs/screenshots/desktop/start-begin-trial.webp" alt="체험 시작하기 버튼" width="100%" /></td></tr>
+</table>
 
 1. <https://carelog-public.vercel.app> 에 접속하면 구름이의 4단계 소개가 나옵니다. **건너뛰기**로 바로 마지막 단계로 갈 수 있습니다.
 2. **체험 시작하기**를 누르면 회원가입·아이디·비밀번호 없이 방문자 전용 체험 기록장이 만들어집니다. 가상 예시 기록(처방 3건·복용 경험·컨디션 3일·질문)이 들어 있어 바로 둘러볼 수 있습니다.
@@ -112,9 +111,10 @@ CareLog는 "언제 약을 먹을지" 알려 주는 복약 알림 앱이 아닙�
 > [!WARNING]
 > **체험 기록은 지워집니다.** '체험 끝내기'나 '로그인 화면으로'를 누르면 그 자리에서 체험 기록이 모두 삭제되고, 누르지 않아도 **24시간 뒤 자동으로 삭제**됩니다. 방문자마다 기록이 따로 저장되어 다른 방문자에게는 보이지 않습니다.
 
-| 체험 중 '로그인 화면으로' | 로그인 화면 (체험 종료 안내) |
-| --- | --- |
-| <img src="docs/screenshots/desktop/trial-to-login-confirm.webp" alt="로그인 화면으로 이동 확인" /> | <img src="docs/screenshots/desktop/login-after-trial-ended.webp" alt="체험 종료 후 로그인 화면" /> |
+<table>
+  <tr><th width="50%">체험 중 '로그인 화면으로'</th><th width="50%">로그인 화면 (체험 종료 안내)</th></tr>
+  <tr><td valign="top"><img src="docs/screenshots/desktop/trial-to-login-confirm.webp" alt="로그인 화면으로 이동 확인" width="100%" /></td><td valign="top"><img src="docs/screenshots/desktop/login-after-trial-ended.webp" alt="체험 종료 후 로그인 화면" width="100%" /></td></tr>
+</table>
 
 ### 아이디로 로그인 (발급 계정)
 
@@ -129,6 +129,7 @@ CareLog는 "언제 약을 먹을지" 알려 주는 복약 알림 앱이 아닙�
 ## 5. 메뉴별 사용 가이드
 
 상단 메뉴는 6개입니다: **홈 · 나의 약 기록 · 내 몸의 반응 · 내 컨디션 관리 · 함께 보기 · 진료 준비**.
+PC와 모바일 브라우저에서 같은 메뉴를 쓰며, 모바일에서는 메뉴를 가로로 넘겨 보고 지금 화면의 탭이 항상 보입니다(모바일 화면: [사용 가이드 – 모바일](docs/user-guide.md#모바일-화면)).
 아래는 핵심 사용법이며, 단계별 화면은 [사용 가이드](docs/user-guide.md)에 더 있습니다.
 
 ### 5-1. 홈 — 매일 열어 보는 것만
@@ -142,9 +143,10 @@ CareLog는 "언제 약을 먹을지" 알려 주는 복약 알림 앱이 아닙�
 | 요약 4칸 | 지금 복용 중 · 오늘 복용 체크 · 복용 경험 · 진료 때 물어볼 질문 — 누르면 해당 화면으로 |
 | 오늘 복용 체크 | '지금 복용 중'인 약의 시간대(아침·점심·저녁·자기 전)를 누르면 '복용했어요'로 바뀌고 요약 칸이 바로 갱신됩니다. 누르지 않은 칸은 '안 먹었다'가 아니라 **'기록 없음'** 입니다 |
 
-| 복용 체크 전 | 복용 체크 후 |
-| --- | --- |
-| <img src="docs/screenshots/desktop/home-intake-check-before.webp" alt="복용 체크 전" /> | <img src="docs/screenshots/desktop/home-intake-check-after.webp" alt="복용 체크 후" /> |
+<table>
+  <tr><th width="50%">복용 체크 전</th><th width="50%">복용 체크 후</th></tr>
+  <tr><td valign="top"><img src="docs/screenshots/desktop/home-intake-check-before.webp" alt="복용 체크 전" width="100%" /></td><td valign="top"><img src="docs/screenshots/desktop/home-intake-check-after.webp" alt="복용 체크 후" width="100%" /></td></tr>
+</table>
 
 ### 5-2. 나의 약 기록 — 등록하고, 다시 찾기
 
@@ -158,9 +160,10 @@ CareLog는 "언제 약을 먹을지" 알려 주는 복약 알림 앱이 아닙�
 4. 걸린 조건은 칩으로 표시되고 하나씩 빼거나 **조건 지우기**로 초기화합니다.
 5. **보는 방법**: *약별로*(제품 단위) 또는 *처방·등록별로*(처방전 한 장·일반약 등록 한 번 단위).
 
-| 약 종류 + 복용 상태 조합 | 경험 태그로 찾기 | 처방·등록별 보기 |
-| --- | --- | --- |
-| <img src="docs/screenshots/desktop/records-filter-combined.webp" alt="여러 조건 조합" /> | <img src="docs/screenshots/desktop/records-filter-experience.webp" alt="경험으로 찾기" /> | <img src="docs/screenshots/desktop/records-by-prescription.webp" alt="처방·등록별 보기" /> |
+<table>
+  <tr><th width="50%">약 종류 + 복용 상태 조합</th><th width="50%">경험 태그로 찾기</th></tr>
+  <tr><td valign="top"><img src="docs/screenshots/desktop/records-filter-combined.webp" alt="여러 조건 조합" width="100%" /></td><td valign="top"><img src="docs/screenshots/desktop/records-filter-experience.webp" alt="경험으로 찾기" width="100%" /></td></tr>
+</table>
 
 **등록** — **약 등록하기**를 누르고 방법을 고릅니다.
 
@@ -172,9 +175,10 @@ CareLog는 "언제 약을 먹을지" 알려 주는 복약 알림 앱이 아닙�
 | 이름만 직접 입력 | 식약처에서 찾지 못하면 이름만 등록 ('직접 입력' 표시, 다른 제품과 합치지 않음) |
 | 바코드 스캔 | 준비 중 (직접 검색으로 연결) |
 
-| 등록 방법 선택 | 가상 처방전 PDF 읽기 결과 | 약별 식약처 후보 대조 |
-| --- | --- | --- |
-| <img src="docs/screenshots/desktop/register-options.webp" alt="등록 방법" /> | <img src="docs/screenshots/desktop/register-prescription-pdf.webp" alt="처방전 PDF 인식 결과" /> | <img src="docs/screenshots/desktop/register-prescription-matched.webp" alt="식약처 후보 대조" /> |
+<table>
+  <tr><th width="50%">가상 처방전 PDF 읽기 결과</th><th width="50%">약별 식약처 후보 대조</th></tr>
+  <tr><td valign="top"><img src="docs/screenshots/desktop/register-prescription-pdf.webp" alt="처방전 PDF 인식 결과" width="100%" /></td><td valign="top"><img src="docs/screenshots/desktop/register-prescription-matched.webp" alt="식약처 후보 대조" width="100%" /></td></tr>
+</table>
 
 <sub>캡처에 사용한 처방전은 실제 약 이름만 넣어 직접 만든 **가상 처방전 PDF**입니다: [sample-virtual-prescription.pdf](docs/screenshots/reports/sample-virtual-prescription.pdf). 사진·PDF는 서버로 전송되지 않고 기기 안에서 읽습니다.</sub>
 
@@ -182,9 +186,10 @@ CareLog는 "언제 약을 먹을지" 알려 주는 복약 알림 앱이 아닙�
 
 ### 5-3. 내 몸의 반응 — 약을 먹고 느낀 점
 
-| 경험 남기기 (약 상세) | 저장된 경험 → 다음 진료 질문에 담기 |
-| --- | --- |
-| <img src="docs/screenshots/desktop/experience-form.webp" alt="복용 경험 입력" /> | <img src="docs/screenshots/desktop/experience-to-visit-question.webp" alt="다음 진료 질문에 담기" /> |
+<table>
+  <tr><th width="50%">경험 남기기 (약 상세)</th><th width="50%">저장된 경험 → 다음 진료 질문에 담기</th></tr>
+  <tr><td valign="top"><img src="docs/screenshots/desktop/experience-form.webp" alt="복용 경험 입력" width="100%" /></td><td valign="top"><img src="docs/screenshots/desktop/experience-to-visit-question.webp" alt="다음 진료 질문에 담기" width="100%" /></td></tr>
+</table>
 
 1. 약 상세 아래 **이 약 복용 경험 남기기**(또는 처방 기록 화면)에서 복용한 날과 **느낀 점**을 적습니다.
 2. 태그를 고릅니다: **도움이 된 점**(증상 완화, 복용하기 편함 등) · **복용 후 느낀 불편함**(속쓰림, 졸림 등) · **복용 과정의 불편함** · **원인 미확인** 표시.
@@ -207,15 +212,17 @@ CareLog는 "언제 약을 먹을지" 알려 주는 복약 알림 앱이 아닙�
 5. **컨디션 기록하기**: 기록 날짜(최근 90일), 컨디션, 통증, 피로도, 수면, 식사량, 소화, 증상, 메모를 입력합니다. 같은 날짜에 다시 저장하면 수정됩니다.
 6. 상세에서 **이 날짜 기록 수정** / **삭제**(본인 기록만, 확인 후 삭제). 저장·수정·삭제는 그래프와 요약에 바로 반영됩니다.
 
-| 컨디션 기록하기 | 7일 그래프 | 삭제 확인 |
-| --- | --- | --- |
-| <img src="docs/screenshots/desktop/condition-form.webp" alt="컨디션 기록 입력" /> | <img src="docs/screenshots/desktop/condition-chart-7d.webp" alt="7일 그래프" /> | <img src="docs/screenshots/desktop/condition-delete-confirm.webp" alt="삭제 확인" /> |
+<table>
+  <tr><th width="50%">컨디션 기록하기</th><th width="50%">7일 그래프</th></tr>
+  <tr><td valign="top"><img src="docs/screenshots/desktop/condition-form.webp" alt="컨디션 기록 입력" width="100%" /></td><td valign="top"><img src="docs/screenshots/desktop/condition-chart-7d.webp" alt="7일 그래프" width="100%" /></td></tr>
+</table>
 
 ### 5-5. 함께 보기 — 내가 고른 기록만 공유
 
-| ① 기록 → ② 사람 → ③ 항목·기간 | ④ 미리 보고 공유 | 보호자 화면 (읽기 전용) |
-| --- | --- | --- |
-| <img src="docs/screenshots/desktop/together-share-fields.webp" alt="공유 항목 선택" /> | <img src="docs/screenshots/desktop/together-share-preview.webp" alt="공유 미리 보기" /> | <img src="docs/screenshots/desktop/guardian-view.webp" alt="보호자 화면" /> |
+<table>
+  <tr><th width="50%">④ 미리 보고 공유</th><th width="50%">보호자 화면 (읽기 전용)</th></tr>
+  <tr><td valign="top"><img src="docs/screenshots/desktop/together-share-preview.webp" alt="공유 미리 보기" width="100%" /></td><td valign="top"><img src="docs/screenshots/desktop/guardian-view.webp" alt="보호자 화면" width="100%" /></td></tr>
+</table>
 
 - **연결**: '사람 초대 · 연결 관리'에서 보호자의 이메일과 공유 범위(건강기록·약 정보)를 정해 **초대 링크**를 만들고, 상대가 이메일 계정으로 로그인해 수락하면 연결됩니다. 연결을 끊으면 모든 공유가 멈춥니다.
 - **기록 하나 공유하기**: 기록 1건 → 함께 볼 사람 → 보여 줄 항목(제품명·날짜, 복용 경험 등)과 기간 → **상대에게 보이는 모습을 미리 보고** 공유합니다. '공유 중인 기록'에서 언제든 멈출 수 있습니다.
@@ -235,19 +242,12 @@ CareLog는 "언제 약을 먹을지" 알려 주는 복약 알림 앱이 아닙�
 4. **진료 때 보여주기**: 처방 한 건의 당시 약(사진/아이콘·성분·복용법·기간), 복용 경험, 질문을 큰 글씨로 보여 줍니다.
 5. **진료용 요약 · 인쇄**: A4 한 장 요약을 열어 브라우저 인쇄로 **PDF로 저장**합니다.
 
-| 진료 일정 입력 | 진료 때 보여주기 | 진료용 요약 (인쇄·PDF) |
-| --- | --- | --- |
-| <img src="docs/screenshots/desktop/visit-schedule-form.webp" alt="진료 일정 입력" /> | <img src="docs/screenshots/desktop/visit-show.webp" alt="진료 때 보여주기" /> | <img src="docs/screenshots/reports/visit-summary-print.webp" alt="진료용 요약 인쇄" /> |
+<table>
+  <tr><th width="50%">진료 때 보여주기</th><th width="50%">진료용 요약 (인쇄·PDF)</th></tr>
+  <tr><td valign="top"><img src="docs/screenshots/desktop/visit-show.webp" alt="진료 때 보여주기" width="100%" /></td><td valign="top"><img src="docs/screenshots/reports/visit-summary-print.webp" alt="진료용 요약 인쇄" width="100%" /></td></tr>
+</table>
 
 <sub>진료용 요약 PDF 예시(체험 가상 데이터): [visit-summary-sample.pdf](docs/screenshots/reports/visit-summary-sample.pdf) · 진료용 요약에는 **현재 복용 중인 약 · 이전 처방 이력 · 기억해 둔 불편 경험 · 다음 진료 질문**이 들어가며, **컨디션 그래프는 포함되지 않습니다.**</sub>
-
-### 모바일
-
-| 체험 시작 | 홈 | 나의 약 기록 | 약 상세 (실제 사진) | 내 컨디션 관리 | 진료 때 보여주기 |
-| --- | --- | --- | --- | --- | --- |
-| <img src="docs/screenshots/mobile/start.webp" alt="모바일 체험 시작" /> | <img src="docs/screenshots/mobile/home.webp" alt="모바일 홈" /> | <img src="docs/screenshots/mobile/records.webp" alt="모바일 나의 약 기록" /> | <img src="docs/screenshots/mobile/mfds-item-detail.webp" alt="모바일 약 상세" /> | <img src="docs/screenshots/mobile/condition.webp" alt="모바일 컨디션" /> | <img src="docs/screenshots/mobile/visit-show.webp" alt="모바일 진료 때 보여주기" /> |
-
-모바일(390×844)에서는 메뉴가 가로로 넘어가며, 지금 화면의 탭이 항상 보이도록 스크롤됩니다. 그 밖의 모바일 화면: [사용 가이드 – 모바일](docs/user-guide.md#모바일-화면).
 
 ## 6. 사용 시나리오
 
@@ -307,9 +307,12 @@ sequenceDiagram
 | 타이레놀정500밀리그람(아세트아미노펜) | 일반의약품 · Acetaminophen · 해열·진통·소염제 · 품목기준코드 202106092 | 복용법·주의사항 제공 | e약은요 `itemImage` (nedrug.mfds.go.kr) |
 | 노바스크정5밀리그람(암로디핀베실산염) | 전문의약품 · Amlodipine Besylate · 혈압강하제 · 품목기준코드 200610660 | **없음** (e약은요는 주로 일반의약품) → '공식 개요 정보 없음' 안내 | 낱알식별 `ITEM_IMAGE` |
 
-| 실제 검색 결과 | 타이레놀 상세 (e약은요 사진) | 공식 복용법·주의사항 | 노바스크 상세 (낱알식별 사진) |
-| --- | --- | --- | --- |
-| <img src="docs/screenshots/api/mfds-search-tylenol.webp" alt="식약처 검색 결과" /> | <img src="docs/screenshots/api/mfds-detail-tylenol-easy-image.webp" alt="타이레놀 상세" /> | <img src="docs/screenshots/api/mfds-official-info-tylenol.webp" alt="공식 정보" /> | <img src="docs/screenshots/api/mfds-detail-novasc-grain-image.webp" alt="노바스크 상세" /> |
+<table>
+  <tr><th width="50%">실제 검색 결과</th><th width="50%">타이레놀 상세 (e약은요 사진)</th></tr>
+  <tr><td valign="top"><img src="docs/screenshots/api/mfds-search-tylenol.webp" alt="식약처 검색 결과" width="100%" /></td><td valign="top"><img src="docs/screenshots/api/mfds-detail-tylenol-easy-image.webp" alt="타이레놀 상세" width="100%" /></td></tr>
+  <tr><th width="50%">공식 복용법·주의사항</th><th width="50%">노바스크 상세 (낱알식별 사진)</th></tr>
+  <tr><td valign="top"><img src="docs/screenshots/api/mfds-official-info-tylenol.webp" alt="공식 정보" width="100%" /></td><td valign="top"><img src="docs/screenshots/api/mfds-detail-novasc-grain-image.webp" alt="노바스크 상세" width="100%" /></td></tr>
+</table>
 
 > [!NOTE]
 > 모든 의약품에 모든 정보가 있는 것은 아닙니다. 전문의약품은 e약은요 정보가 없는 경우가 많고, 사진은 정제·캡슐 위주로 제공되며, 시럽·외용제 등은 사진이 없을 수 있습니다. 이때 CareLog는 정보를 지어내지 않고 '정보 없음'과 기본 아이콘을 보여 줍니다. 공공데이터포털의 이용허락범위는 세 API 모두 '제한 없음'이며, 실제 인증키는 이 저장소에 포함되어 있지 않습니다.
