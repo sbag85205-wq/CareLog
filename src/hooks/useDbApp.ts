@@ -55,7 +55,9 @@ export function useDbApp(expected: AppRole | null, opts: { requireLogin?: boolea
   }, [wrongRole, role, router]);
 
   const logout = useCallback(async () => {
-    await fetch("/api/patient-auth/logout", { method: "POST", credentials: "same-origin" }).catch(() => undefined);
+    await fetch("/api/patient-auth/logout", { method: "POST", credentials: "same-origin" })
+      .then((r) => r.text()) // 본문까지 받은 뒤 이동
+      .catch(() => undefined);
     await getBrowserClient()?.auth.signOut();
     router.replace("/login");
   }, [router]);
