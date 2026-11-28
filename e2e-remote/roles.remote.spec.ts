@@ -100,10 +100,10 @@ test("1. 환자 A: 지금 복용 중 홈 → 오늘 기록 → 내 약 → 진�
 
   // 진료 준비: 다음 진료일 + 질문(의료진과 공유)
   await menu(page, "진료 준비").click();
-  await page.getByRole("button", { name: "진료일 입력" }).click();
-  await page.getByLabel("다음 진료일").fill(addDays(todayISO(), 14));
+  await page.getByRole("button", { name: "진료 일정 등록" }).click();
+  await page.getByLabel("진료 날짜").fill(addDays(todayISO(), 14));
   await page.getByRole("button", { name: "저장", exact: true }).click();
-  await expect(page.getByText("14일 남았어요")).toBeVisible();
+  await expect(page.getByText("진료가 14일 남았어요")).toBeVisible();
   await page.getByLabel("새 질문").fill(QUESTION);
   await page.getByRole("button", { name: "질문 추가" }).click();
   const q = page.getByRole("list", { name: "진료 질문 목록" }).getByRole("listitem").filter({ hasText: QUESTION });

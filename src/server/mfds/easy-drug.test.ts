@@ -34,6 +34,7 @@ describe("식약처 e약은요 (가상 응답)", () => {
         usage: "1회 1정",
         beforeUse: "",
         caution: "과량 복용 주의",
+        image: "", // 응답에 itemImage 가 없으면 빈칸
       },
     });
     const u = new URL(calls[0]);

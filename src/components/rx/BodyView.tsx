@@ -20,6 +20,7 @@ import {
   type RxSnapshot,
   type TagGroup,
 } from "@/lib/rx/model";
+import { DrugImage } from "./DrugImage";
 import { KindPill, SOURCE_TEXT, TagPills } from "./RxParts";
 
 type GroupFilter = "all" | Exclude<TagGroup, "note">;
@@ -219,7 +220,10 @@ function ExperienceCard({
   return (
     <PCard className="!p-4" aria-label={`경험: ${item?.name ?? "함께 먹은 약 전체"}`}>
       <p className="text-sm font-bold text-brand-800">{dotDate(noteDate(n))}</p>
-      <p className="mt-0.5 font-bold text-ink">{item ? item.name : `${p.kind === "otc" ? "이 등록 전체" : "함께 먹은 약 전체"} (${items.length}개)`}</p>
+      <p className="mt-0.5 flex items-center gap-2.5 font-bold text-ink">
+        {item && <DrugImage item={item} size="xs" />}
+        <span className="min-w-0 break-words">{item ? item.name : `${p.kind === "otc" ? "이 등록 전체" : "함께 먹은 약 전체"} (${items.length}개)`}</span>
+      </p>
       {!item && <p className="text-xs font-semibold text-blush-700">어느 약 때문인지는 확인되지 않은 기록이에요</p>}
       <div className="mt-2">
         <TagPills tags={n.tags} />
@@ -287,11 +291,14 @@ function DrugSummaryCard({
   return (
     <PCard className="!p-4" aria-label={`약별 요약: ${g.title}`}>
       <div className="flex items-start justify-between gap-2">
-        <div className="min-w-0">
+        <div className="flex min-w-0 items-start gap-3">
+          {g.itemId && <DrugImage item={rx.items.find((i) => i.id === g.itemId)!} size="sm" />}
+          <div className="min-w-0">
           <p className="font-bold break-words text-ink">{g.title}</p>
           <p className="mt-0.5 text-sm text-ink-soft">
             경험 {g.notes.length}건 · {dates.length > 1 ? `${dotDate(dates[0])} ~ ${dotDate(dates[dates.length - 1])}` : dotDate(dates[0])}
           </p>
+          </div>
         </div>
         <KindPill p={rec} />
       </div>

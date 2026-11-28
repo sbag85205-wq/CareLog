@@ -8,6 +8,7 @@ import { useAsyncAction } from "@/hooks/useAsyncAction";
 import { formatKoreanTime } from "@/lib/date";
 import { activeItems, SLOT_LABEL, type RxSnapshot } from "@/lib/rx/model";
 import type { RxStore } from "@/lib/rx/store";
+import { DrugImage } from "./DrugImage";
 
 /**
  * 오늘 복용 체크 — 사용자의 자기 기록 (홈의 강조 카드: 민트)
@@ -91,7 +92,10 @@ export function IntakeCheck({ rx, store, patientId, today }: { rx: RxSnapshot; s
             const mine = todays.filter((x) => x.itemId === item.id);
             return (
               <li key={item.id} className="rounded-[0.875rem] border border-white bg-white/75 p-3" aria-label={`복용 체크: ${item.name}`}>
-                <p className="font-bold text-ink">{item.name}</p>
+                <p className="flex items-center gap-2.5 font-bold text-ink">
+                  <DrugImage item={item} size="xs" />
+                  <span className="min-w-0 break-words">{item.name}</span>
+                </p>
                 {item.scheduleSlots.length > 0 ? (
                   <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label={`${item.name} 시간대`}>
                     {item.scheduleSlots.map((slot) => {

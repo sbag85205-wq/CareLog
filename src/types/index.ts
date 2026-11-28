@@ -45,6 +45,12 @@ export interface Patient {
   careMode: CareMode;
   /** 다음 진료일 (YYYY-MM-DD) */
   nextVisitDate?: string;
+  /** 다음 진료 병원명 (선택) */
+  nextVisitHospital?: string;
+  /** 다음 진료 진료과 (선택) */
+  nextVisitDepartment?: string;
+  /** 다음 진료 시간 HH:MM (선택) */
+  nextVisitTime?: string;
   /** 담당 의료진 사용자 ID */
   assignedStaffIds: string[];
   /** 앱 내장 데모 시드 여부 (DB 모드의 가상 환자는 false) */
@@ -225,4 +231,13 @@ export interface PatientSummary {
   flags: TriageFlag[];
   openRequests: number;
   lastReview?: StaffReview;
+}
+
+/** 다음 진료 일정 입력 — 날짜 외에는 모두 선택 */
+export interface NextVisitInput {
+  date: string | null;
+  hospital?: string | null;
+  department?: string | null;
+  /** HH:MM */
+  time?: string | null;
 }

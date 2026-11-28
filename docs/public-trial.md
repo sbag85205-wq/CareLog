@@ -98,3 +98,17 @@ node --env-file=.env.local --env-file=.env.trial.local scripts/reset-trial-data.
 - 1–9 구조와 기존 데이터로 돌아가는 것을 `supabase/tests/rollback-10-11.test.ts`가 검증합니다.
 - 10·11 이후 쌓인 약 기록·경험·공유는 함께 삭제됩니다.
 - 별도 승인 후 사람이 직접 실행합니다.
+
+## 다음 진료 병원명·진료과·시간 (migration 13)
+
+- `supabase/migrations/20261128090000_next_visit_details.sql` — `patients`에 `next_visit_hospital`·`next_visit_department`·`next_visit_time` 칸만 추가합니다. 기존 행은 비어 있는 상태로 시작하고, 기존 다음 진료일과 다른 데이터는 바뀌지 않습니다.
+- 권한은 기존 다음 진료일과 같습니다(컬럼 단위 UPDATE, 행은 기존 RLS: 환자 본인·담당 의료진). 체험 방문자끼리도 분리됩니다.
+- 적용 전 DB에서도 화면은 날짜만으로 동작합니다(병원명·진료과·시간 입력칸 대신 안내 문구).
+- 되돌리기: `supabase/rollback/20261128_down_13.sql` (별도 승인 후 사람이 직접 실행).
+
+## 약 사진
+
+- 식약처 품목기준코드가 있는 약만, 같은 코드의 공식 사진을 서버(`/api/medications/image`)에서 조회합니다. e약은요 `itemImage` → 없으면 의약품 낱알식별 `ITEM_IMAGE`.
+- 직접 입력한 약은 기본 아이콘, 체험·데모용 가상 약은 '체험' 아이콘입니다(실제 사진을 연결하지 않음).
+- 필요한 설정: Vercel 환경변수 `MFDS_SERVICE_KEY`(기존 값). 공공데이터포털에서 'e약은요'(15075057)와 '의약품 낱알식별 정보'(15057639) 활용 신청이 같은 키로 되어 있어야 합니다. 신청이 없으면 사진 대신 기본 아이콘이 나옵니다.
+- 출처는 약 상세 화면 사진 아래에 '식품의약품안전처 …'로 표시합니다(공공데이터포털 이용허락범위: 제한 없음).

@@ -12,6 +12,7 @@ import { RepositoryProvider } from "@/hooks/repository-context";
 import { DEMO_GUARDIAN_ID, DEMO_PATIENT_ID } from "@/data/mock-data";
 import { todayISO } from "@/lib/date";
 import { demoDrugCaution, demoDrugEasyInfo, demoDrugSearch } from "@/lib/demo/drug-catalog";
+import { DrugImageProvider, noDrugImage } from "@/lib/drug-image-client";
 import { DrugCautionProvider, DrugEasyInfoProvider, DrugSearchProvider } from "@/lib/drug-search-client";
 import { FEATURES } from "@/lib/features";
 import { repository as localRepository } from "@/lib/repository";
@@ -91,6 +92,7 @@ export function DemoApp() {
     <DrugSearchProvider value={demoDrugSearch}>
       <DrugCautionProvider value={demoDrugCaution}>
         <DrugEasyInfoProvider value={demoDrugEasyInfo}>
+          <DrugImageProvider value={noDrugImage}>
           <RxStoreProvider value={rxStore}>
             <RepositoryProvider value={repo}>
               {role === "patient" ? (
@@ -136,6 +138,7 @@ export function DemoApp() {
               </SoftSheet>
             </RepositoryProvider>
           </RxStoreProvider>
+          </DrugImageProvider>
         </DrugEasyInfoProvider>
       </DrugCautionProvider>
     </DrugSearchProvider>

@@ -25,6 +25,8 @@ export interface EasyDrugInfo {
   beforeUse: string;
   /** 이 약의 사용상 주의사항은 무엇입니까? */
   caution: string;
+  /** 낱알 이미지 URL (itemImage) — 응답에 있을 때만, 식약처 도메인 https 주소만 (drug-image.ts 의 safeImageUrl) */
+  image: string;
 }
 
 export type EasyDrugResult = { ok: true; info: EasyDrugInfo } | { ok: false; reason: "not_configured" | "bad_query" | "upstream" | "not_found" };
@@ -88,6 +90,7 @@ export async function getEasyDrugInfo(itemSeq: unknown, deps: { serviceKey?: str
         usage: cleanEasyText(item.useMethodQesitm),
         beforeUse: cleanEasyText(item.atpnWarnQesitm),
         caution: cleanEasyText(item.atpnQesitm),
+        image: typeof item.itemImage === "string" ? item.itemImage.trim() : "",
       },
     };
   } catch (e) {

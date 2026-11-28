@@ -1,15 +1,16 @@
 "use client";
 
 import { CalendarDays, ChartNoAxesColumn, FileText, MessageCircleQuestion, Pencil, Pill, Plus, Presentation, Trash2, TriangleAlert } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { PageTitle } from "@/components/patient-ui/AppShell";
 import { Disclosure } from "@/components/patient-ui/Disclosure";
 import { ClipboardIcon } from "@/components/patient-ui/illustrations";
 import { Alert, CardHeading, cn, Notice, PButton, PCard, SoftSheet, StatusPill, Switch, TextField } from "@/components/patient-ui/kit";
 import { VisitShow } from "@/components/rx/RxDetail";
+import { DrugImage } from "@/components/rx/DrugImage";
 import { VisitSummary } from "@/components/rx/VisitSummary";
 import { useAsyncAction } from "@/hooks/useAsyncAction";
-import { addDays, diffDays, formatDateTime, formatLongKoreanDate } from "@/lib/date";
+import { addDays, formatDateTime, formatLongKoreanDate } from "@/lib/date";
 import type { SupabaseRepository } from "@/lib/repository/supabase";
 import {
   activeItems,
@@ -22,6 +23,8 @@ import {
   sortPrescriptions,
   type RxSnapshot,
 } from "@/lib/rx/model";
+import { nextVisitView } from "@/lib/next-visit";
+import { DEPARTMENTS } from "@/lib/rx/model";
 import { summarizeRecent } from "@/lib/visit-summary";
 import type { HealthRecord, Patient, VisitQuestion } from "@/types";
 
@@ -34,7 +37,10 @@ export function VisitPrepView({
   repo,
   rx,
   onRecords,
+  editVisit,
 }: {
+  /** 홈의 '일정 등록'으로 들어오면 다음 진료 입력을 바로 엶 */
+  editVisit?: boolean;
   patient: Patient;
   records: HealthRecord[];
   questions: VisitQuestion[];
@@ -57,6 +63,7 @@ export function VisitPrepView({
   };
   const recent = rx?.available ? sortPrescriptions(rx.prescriptions).slice(0, 4) : [];
   const shown = rx?.prescriptions.find((p) => p.id === showId);
+  const visit = nextVisitView(patient, today);
   const s = summarizeRecent(records, 14, today);
   const thisWeek = summarizeRecent(records, 7, today);
   const lastWeek = summarizeRecent(records, 7, addDays(today, -7));
@@ -80,7 +87,7 @@ export function VisitPrepView({
         <h2 className="text-lg font-bold text-ink sm:text-xl">진료 때 꼭 전할 것</h2>
         <dl className="grid gap-2 sm:grid-cols-2">
           <KeyRow icon={CalendarDays} label="다음 진료">
-            {patient.nextVisitDate ? formatLongKoreanDate(patient.nextVisitDate) : "아직 정하지 않았어요"}
+            {visit ? [formatLongKoreanDate(visit.date), visit.timeText, visit.place].filter(Boolean).join(" · ") : "아직 정하지 않았어요"}
           </KeyRow>
           <KeyRow icon={Pill} label={`지금 복용 중 ${active.length}개`}>
             {active.length
@@ -118,7 +125,7 @@ export function VisitPrepView({
 
       <div className="grid gap-5 lg:grid-cols-2 lg:items-start">
         <div className="space-y-5">
-          <NextVisitCard patient={patient} today={today} repo={repo} />
+          <NextVisitCard patient={patient} today={today} repo={repo} startEditing={editVisit} />
           {rx?.available && (
             <Disclosure
               title="현재 복용 중이라고 기록한 약"
@@ -131,13 +138,16 @@ export function VisitPrepView({
               ) : (
                 <ul className="space-y-2">
                   {active.map(({ item: i }) => (
-                    <li key={i.id} className="rounded-2xl bg-ivory p-3 text-sm">
+                    <li key={i.id} className="flex items-start gap-3 rounded-2xl bg-ivory p-3 text-sm">
+                      <DrugImage item={i} size="xs" />
+                      <div className="min-w-0">
                       <p className="font-bold text-ink">{i.name}</p>
                       {i.ingredients && <p className="text-ink-soft">성분 {i.ingredients}</p>}
                       <p className="text-ink-soft">
                         {howToTake(i)}
                         {i.duration && ` · ${i.duration}`}
                       </p>
+                      </div>
                     </li>
                   ))}
                 </ul>
@@ -271,48 +281,111 @@ function Row({ label, value, strong }: { label: string; value: string; strong?: 
   );
 }
 
-function NextVisitCard({ patient, today, repo }: { patient: Patient; today: string; repo: SupabaseRepository }) {
-  const [editing, setEditing] = useState(false);
-  const [value, setValue] = useState(patient.nextVisitDate ?? "");
-  const action = useAsyncAction();
-  const d = patient.nextVisitDate ? diffDays(patient.nextVisitDate, today) : null;
+function NextVisitCard({ patient, today, repo, startEditing }: { patient: Patient; today: string; repo: SupabaseRepository; startEditing?: boolean }) {
+  const [editing, setEditing] = useState(Boolean(startEditing));
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (startEditing) ref.current?.scrollIntoView({ block: "center" });
+  }, [startEditing]);
+  const v = nextVisitView(patient, today);
   return (
+    <div ref={ref} className="scroll-mt-24">
     <PCard tone="tint" aria-labelledby="visit-title">
       <p id="visit-title" className="text-sm font-bold text-brand-800">
         다음 진료
       </p>
       {editing ? (
-        <form
-          className="mt-3 space-y-3"
-          onSubmit={async (e) => {
-            e.preventDefault();
-            const r = await action.run(() => repo.setNextVisitDate(patient.id, value || null));
-            if (r.ok) setEditing(false);
-          }}
-        >
-          <TextField label="다음 진료일" type="date" min={today} value={value} onChange={(e) => setValue(e.target.value)} />
-          <Alert>{action.error}</Alert>
-          <div className="flex gap-2">
-            <PButton type="submit" size="md" disabled={action.pending}>
-              {action.pending ? "저장 중…" : "저장"}
-            </PButton>
-            <PButton variant="secondary" size="md" onClick={() => setEditing(false)}>
-              취소
-            </PButton>
-          </div>
-        </form>
+        <NextVisitForm patient={patient} today={today} repo={repo} onDone={() => setEditing(false)} />
       ) : (
         <>
           <p className="mt-2 text-[1.6rem] leading-tight font-extrabold text-brand-900">
-            {patient.nextVisitDate ? formatLongKoreanDate(patient.nextVisitDate, false) : "아직 정하지 않았어요"}
+            {v ? v.dateText : "아직 정하지 않았어요"}
+            {v?.timeText && <span className="ml-2 text-lg font-bold text-brand-800">{v.timeText}</span>}
           </p>
-          {d !== null && <p className="mt-1 text-sm text-brand-800">{d < 0 ? "지난 일정이에요" : d === 0 ? "오늘이에요" : `${d}일 남았어요`}</p>}
+          {v?.place && <p className="mt-1 font-semibold break-keep text-ink">{v.place}</p>}
+          {v && (
+            <p className={cn("mt-1 text-sm", v.status === "past" ? "text-ink-soft" : "font-semibold text-brand-800")}>
+              {v.remainText}
+              {v.status === "past" && " · 다음 일정을 등록해 주세요"}
+            </p>
+          )}
           <PButton variant="secondary" size="sm" className="mt-4" onClick={() => setEditing(true)}>
-            {patient.nextVisitDate ? "진료일 변경" : "진료일 입력"}
+            {v ? "진료 일정 변경" : "진료 일정 등록"}
           </PButton>
         </>
       )}
     </PCard>
+    </div>
+  );
+}
+
+const DEPT_OTHER = "__other__";
+
+/** 다음 진료 일정 입력 — 날짜(필수) · 병원명 · 진료과(목록 + 직접 입력) · 시간(선택) */
+function NextVisitForm({ patient, today, repo, onDone }: { patient: Patient; today: string; repo: SupabaseRepository; onDone: () => void }) {
+  const known = (DEPARTMENTS as readonly string[]).includes(patient.nextVisitDepartment ?? "");
+  const [date, setDate] = useState(patient.nextVisitDate ?? "");
+  const [hospital, setHospital] = useState(patient.nextVisitHospital ?? "");
+  const [dept, setDept] = useState(patient.nextVisitDepartment ? (known ? patient.nextVisitDepartment : DEPT_OTHER) : "");
+  const [deptOther, setDeptOther] = useState(known ? "" : (patient.nextVisitDepartment ?? ""));
+  const [time, setTime] = useState(patient.nextVisitTime ?? "");
+  const action = useAsyncAction();
+  const details = repo.supportsVisitDetails();
+  const department = dept === DEPT_OTHER ? deptOther : dept;
+  return (
+    <form
+      className="mt-3 space-y-3"
+      aria-label="다음 진료 일정 입력"
+      onSubmit={async (e) => {
+        e.preventDefault();
+        const r = await action.run(() =>
+          repo.setNextVisit(patient.id, details ? { date: date || null, hospital, department, time: time || null } : { date: date || null }),
+        );
+        if (r.ok) onDone();
+      }}
+    >
+      <TextField label="진료 날짜" type="date" value={date} onChange={(e) => setDate(e.target.value)} helper={date && date < today ? "지난 날짜예요. 다음 진료일이 맞는지 확인해 주세요." : undefined} helperTone="warn" />
+      {details ? (
+        <>
+          <TextField label="병원명 (선택)" value={hospital} maxLength={60} placeholder="예: 구름대학병원" onChange={(e) => setHospital(e.target.value)} />
+          <label className="block">
+            <span className="mb-1.5 block text-[0.95rem] font-semibold text-ink">진료과 (선택)</span>
+            <select
+              value={dept}
+              onChange={(e) => setDept(e.target.value)}
+              aria-label="진료과"
+              className="h-14 w-full rounded-[1rem] border border-line bg-white px-3 text-base text-ink"
+            >
+              <option value="">선택 안 함</option>
+              {DEPARTMENTS.map((d) => (
+                <option key={d} value={d}>
+                  {d}
+                </option>
+              ))}
+              <option value={DEPT_OTHER}>기타 · 직접 입력</option>
+            </select>
+          </label>
+          {dept === DEPT_OTHER && (
+            <TextField label="진료과 직접 입력" value={deptOther} maxLength={30} placeholder="예: 소화기내과" onChange={(e) => setDeptOther(e.target.value)} />
+          )}
+          <TextField label="진료 시간 (선택)" type="time" value={time} onChange={(e) => setTime(e.target.value)} />
+        </>
+      ) : (
+        <p className="rounded-xl bg-white/80 px-3 py-2 text-sm text-ink-soft">병원명·진료과·시간은 서비스 업데이트 후 저장할 수 있어요. 지금은 날짜만 저장돼요.</p>
+      )}
+      {!date && (patient.nextVisitDate || hospital || department) && (
+        <p className="text-sm text-ink-soft">날짜를 비우고 저장하면 다음 진료 일정이 지워져요.</p>
+      )}
+      <Alert>{action.error}</Alert>
+      <div className="flex gap-2">
+        <PButton type="submit" size="md" disabled={action.pending}>
+          {action.pending ? "저장 중…" : "저장"}
+        </PButton>
+        <PButton variant="secondary" size="md" onClick={onDone}>
+          취소
+        </PButton>
+      </div>
+    </form>
   );
 }
 

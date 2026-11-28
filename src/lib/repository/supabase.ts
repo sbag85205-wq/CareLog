@@ -22,6 +22,7 @@ import type {
   MealLog,
   MealSlot,
   MealType,
+  NextVisitInput,
   Medication,
   Patient,
   RequestCategory,
@@ -96,6 +97,10 @@ export interface SupabaseRepository extends CareLogRepository {
   setCareMode(patientId: string, mode: CareMode, place?: { ward?: string; room?: string }): Promise<void>;
   setVisitQuestionShared(id: string, shared: boolean): Promise<void>;
   setNextVisitDate(patientId: string, date: string | null): Promise<void>;
+  /** 다음 진료 일정 (날짜를 지우면 병원·진료과·시간도 함께 비움) */
+  setNextVisit(patientId: string, v: NextVisitInput): Promise<void>;
+  /** 병원명·진료과·시간 칸이 있는 DB 인지 (migration 13) */
+  supportsVisitDetails(): boolean;
 
   addMedication(patientId: string, input: MedicationInput): Promise<void>;
   /** 여러 약을 한 번의 요청으로 저장 (전부 저장되거나 전부 실패 — 재시도해도 일부만 중복되지 않음) */
@@ -120,6 +125,12 @@ const MEAL_DAYS = 14;
 const RECORD_COLUMNS =
   "id, patient_id, record_date, condition, pain, fatigue, sleep, meal_intake, digestion, symptoms, memo, recorded_in, created_at, updated_at";
 const PATIENT_COLUMNS = "id, display_name, birth_year, sex, department, care_mode, next_visit_date";
+/** migration 13 의 다음 진료 상세 칸 — 아직 적용 전인 DB 에서는 없을 수 있어 따로 */
+const VISIT_DETAIL_COLUMNS = "next_visit_hospital, next_visit_department, next_visit_time";
+/** 칸이 없는 DB(migration 13 적용 전)인지 — 첫 조회에서 확인 */
+let visitDetailsSupported: boolean | null = null;
+const isMissingColumn = (e: { code?: string; message?: string } | null) =>
+  Boolean(e && (e.code === "42703" || e.code === "PGRST204" || /next_visit_(hospital|department|time)/.test(e.message ?? "")));
 const MED_COLUMNS = "id, patient_id, name, purpose, dosage, schedule, caution, source, external_item_seq, visible_to_guardian, is_active, updated_at";
 const REQUEST_COLUMNS =
   "id, patient_id, category, detail, status, meal_change_date, meal_change_slot, meal_change_to_type, handled_by, created_at, updated_at";
@@ -192,6 +203,9 @@ const mapPatient = (p: any, assigned: string[]): Patient => ({
   department: p.department ?? "",
   careMode: p.care_mode,
   nextVisitDate: p.next_visit_date ?? undefined,
+  nextVisitHospital: p.next_visit_hospital ?? undefined,
+  nextVisitDepartment: p.next_visit_department ?? undefined,
+  nextVisitTime: typeof p.next_visit_time === "string" ? p.next_visit_time.slice(0, 5) : undefined,
   assignedStaffIds: assigned,
   isDemo: false,
 });
@@ -332,9 +346,16 @@ export function createSupabaseRepository(
     const role: ViewerRole = adminRow ? "admin" : prof?.role === "staff" || prof?.role === "guardian" ? prof.role : "patient";
     if (role === "admin") return emptySnapshot(userId, prof?.display_name ?? "");
 
-    let pq = client.from("patients").select(PATIENT_COLUMNS);
-    if (role === "patient") pq = pq.eq("profile_id", userId);
-    const { data: prows, error: pe } = await pq;
+    const patientQuery = (cols: string) => {
+      let q = client.from("patients").select(cols as typeof PATIENT_COLUMNS); // 칸 목록만 다름 (행 매핑은 mapPatient)
+      if (role === "patient") q = q.eq("profile_id", userId);
+      return q;
+    };
+    let { data: prows, error: pe } = await patientQuery(visitDetailsSupported === false ? PATIENT_COLUMNS : `${PATIENT_COLUMNS}, ${VISIT_DETAIL_COLUMNS}`);
+    if (pe && visitDetailsSupported !== false && isMissingColumn(pe)) {
+      visitDetailsSupported = false; // 이전 DB: 날짜만
+      ({ data: prows, error: pe } = await patientQuery(PATIENT_COLUMNS));
+    } else if (!pe) visitDetailsSupported ??= true;
     if (pe) throw pe;
     const patientRows = Array.isArray(prows) ? prows : prows ? [prows] : [];
     if (role === "patient" && patientRows.length === 0) {
@@ -518,6 +539,29 @@ export function createSupabaseRepository(
     },
     async setNextVisitDate(patientId, date) {
       const { data: rows, error } = await client.from("patients").update({ next_visit_date: date }).eq("id", patientId).select("id");
+      if (error) throw toCareLogError(error);
+      ensureChanged(rows, "환자 정보");
+      await refresh();
+    },
+    supportsVisitDetails: () => visitDetailsSupported !== false,
+    async setNextVisit(patientId, v) {
+      const clean = (s: string | null | undefined, max: number) => {
+        const t = (s ?? "").trim();
+        return t ? t.slice(0, max) : null;
+      };
+      const time = v.time && /^([01]\d|2[0-3]):[0-5]\d$/.test(v.time) ? v.time : null;
+      const patch: Record<string, string | null> = { next_visit_date: v.date };
+      if (visitDetailsSupported !== false)
+        Object.assign(patch, {
+          next_visit_hospital: v.date ? clean(v.hospital, 60) : null,
+          next_visit_department: v.date ? clean(v.department, 30) : null,
+          next_visit_time: v.date ? time : null,
+        });
+      const { data: rows, error } = await client.from("patients").update(patch).eq("id", patientId).select("id");
+      if (error && isMissingColumn(error)) {
+        visitDetailsSupported = false;
+        throw new CareLogError("not_supported", "병원명·진료과·시간은 아직 저장할 수 없어요 (DB 업데이트 전). 날짜만 저장하려면 다른 칸을 비워 주세요.");
+      }
       if (error) throw toCareLogError(error);
       ensureChanged(rows, "환자 정보");
       await refresh();

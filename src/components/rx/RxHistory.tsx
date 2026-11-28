@@ -19,6 +19,7 @@ import {
 import type { RxStore } from "@/lib/rx/store";
 import type { VisitQuestion } from "@/types";
 import { RxDetail } from "./RxDetail";
+import { DrugImage } from "./DrugImage";
 import { KindPill, TagPills } from "./RxParts";
 
 const toggle = (list: string[], t: string) => (list.includes(t) ? list.filter((x) => x !== t) : [...list, t]);
@@ -200,11 +201,20 @@ function RxList({
                 <span className="font-bold text-ink">{label}</span>
               </span>
               {p.clinic && <p className="text-xs text-ink-soft">{p.clinic}</p>}
-              <p className="mt-0.5 truncate text-xs text-ink-soft">
-                {itemsOf(snapshot, p.id)
-                  .map((i) => i.name)
-                  .join(", ")}
-              </p>
+              <span className="mt-1.5 flex items-center gap-2">
+                <span className="flex shrink-0 -space-x-2" aria-hidden>
+                  {itemsOf(snapshot, p.id)
+                    .slice(0, 3)
+                    .map((i) => (
+                      <DrugImage key={i.id} item={i} size="xs" className="rounded-[0.75rem] ring-2 ring-white" />
+                    ))}
+                </span>
+                <span className="min-w-0 truncate text-xs text-ink-soft">
+                  {itemsOf(snapshot, p.id)
+                    .map((i) => i.name)
+                    .join(", ")}
+                </span>
+              </span>
               {tags.length > 0 && (
                 <span className="mt-2 block">
                   <TagPills tags={tags.slice(0, 4)} small />

@@ -24,5 +24,7 @@ export async function POST(req: NextRequest) {
     const message = r.reason === "not_found" ? "이 제품의 e약은요 개요 정보가 없어요." : "식약처 개요 정보를 가져오지 못했어요.";
     return json({ ok: false, reason: r.reason, message }, status);
   }
-  return json({ ok: true, info: r.info });
+  // 사진 주소는 /api/medications/image 에서 검증한 뒤에만 내보냄
+  const { efficacy, usage, beforeUse, caution, itemSeq, name, company } = r.info;
+  return json({ ok: true, info: { itemSeq, name, company, efficacy, usage, beforeUse, caution } });
 }

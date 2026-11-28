@@ -22,6 +22,7 @@ import {
 } from "@/lib/rx/model";
 import type { RxStore } from "@/lib/rx/store";
 import type { VisitQuestion } from "@/types";
+import { DrugImage } from "./DrugImage";
 import { NoteCard, NoteEditor } from "./NoteEditor";
 import { CategoryPills, howToTake, KindPill, QuestionItem, SOURCE_TEXT, SourceNote, TagPills, VerifyPill } from "./RxParts";
 
@@ -130,10 +131,13 @@ export function RxDetail({
         {items.map((i) => (
           <PCard key={i.id} className="!p-4" aria-label={`${otc ? "제품" : "처방 약"}: ${i.name}`}>
             <div className="flex items-start justify-between gap-2">
-              <p className="min-w-0 text-lg font-bold break-words text-ink">
-                {i.name}
-                {i.strength && !i.name.includes(i.strength) && <span className="ml-1 text-ink-soft">{i.strength}</span>}
-              </p>
+              <div className="flex min-w-0 items-start gap-3">
+                <DrugImage item={i} size="sm" />
+                <p className="min-w-0 text-lg font-bold break-words text-ink">
+                  {i.name}
+                  {i.strength && !i.name.includes(i.strength) && <span className="ml-1 text-ink-soft">{i.strength}</span>}
+                </p>
+              </div>
               <span className="flex shrink-0 gap-1">
                 {i.starred && <Star className="h-5 w-5 text-brand-700" fill="currentColor" aria-label="보관한 약" />}
                 {i.active && <StatusPill check>복용 중</StatusPill>}
@@ -307,16 +311,19 @@ export function VisitShow({ p, snapshot, questions, repo }: { p: Prescription; s
         </p>
         <ul className="space-y-2">
           {items.map((i) => (
-            <li key={i.id} className="border-b border-line pb-2 last:border-0">
-              <p className="font-bold text-ink">
-                {i.name}
-                {i.strength && !i.name.includes(i.strength) && ` ${i.strength}`}
-              </p>
-              {i.ingredients && <p className="text-sm text-ink-soft">성분 {i.ingredients}</p>}
-              <p className="text-sm text-ink-soft">
-                {howToTake(i)}
-                {i.duration && ` · ${i.duration}`}
-              </p>
+            <li key={i.id} className="flex items-start gap-3 border-b border-line py-3 first:pt-0 last:border-0 last:pb-0" aria-label={`당시 약: ${i.name}`}>
+              <DrugImage item={i} size="md" />
+              <div className="min-w-0">
+                <p className="text-[1.1rem] leading-snug font-bold break-words text-ink">
+                  {i.name}
+                  {i.strength && !i.name.includes(i.strength) && ` ${i.strength}`}
+                </p>
+                {i.ingredients && <p className="text-sm text-ink-soft">성분 {i.ingredients}</p>}
+                <p className="mt-0.5 text-[0.95rem] font-semibold text-brand-800">
+                  {howToTake(i)}
+                  {i.duration && ` · ${i.duration}`}
+                </p>
+              </div>
             </li>
           ))}
         </ul>

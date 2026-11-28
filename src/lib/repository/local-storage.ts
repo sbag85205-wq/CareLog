@@ -18,7 +18,7 @@ import { readDevFlags, type DevFlags } from "@/lib/dev-flags";
 import { applyCareMode } from "@/lib/domain/admissions";
 import { checkRequestTransition } from "@/lib/domain/request-status";
 import { CareLogError } from "@/lib/errors";
-import type { AccessScope, CareLogData, HealthRecord, LifeRequest, MealLog, Medication, StaffReview, VisitQuestion } from "@/types";
+import type { AccessScope, CareLogData, HealthRecord, LifeRequest, MealLog, Medication, NextVisitInput, StaffReview, VisitQuestion } from "@/types";
 import type { MedicationInput } from "./supabase";
 import { DATA_VERSION, migrateData } from "./migrate";
 import type { CareLogRepository, HealthRecordInput } from "./types";
@@ -29,6 +29,7 @@ export const STORAGE_KEY = "carelog.demo-data.v1";
 export interface LocalDemoWrites {
   setVisitQuestionShared(id: string, shared: boolean): Promise<void>;
   setNextVisitDate(patientId: string, date: string | null): Promise<void>;
+  setNextVisit(patientId: string, v: NextVisitInput): Promise<void>;
   addMedications(patientId: string, inputs: MedicationInput[]): Promise<void>;
   updateMedication(id: string, input: MedicationInput): Promise<void>;
   deleteMedication(id: string): Promise<void>;
@@ -371,6 +372,27 @@ export function createLocalStorageRepository(options: LocalRepositoryOptions = {
       return write<void>(() => ({
         result: undefined,
         mutate: (d) => ({ ...d, patients: d.patients.map((p) => (p.id === patientId ? { ...p, nextVisitDate: date ?? undefined } : p)) }),
+      }), false);
+    },
+
+    setNextVisit(patientId, v) {
+      const t = (s: string | null | undefined, max: number) => (s ?? "").trim().slice(0, max) || undefined;
+      return write<void>(() => ({
+        result: undefined,
+        mutate: (d) => ({
+          ...d,
+          patients: d.patients.map((p) =>
+            p.id === patientId
+              ? {
+                  ...p,
+                  nextVisitDate: v.date ?? undefined,
+                  nextVisitHospital: v.date ? t(v.hospital, 60) : undefined,
+                  nextVisitDepartment: v.date ? t(v.department, 30) : undefined,
+                  nextVisitTime: v.date && v.time && /^([01]\d|2[0-3]):[0-5]\d$/.test(v.time) ? v.time : undefined,
+                }
+              : p,
+          ),
+        }),
       }), false);
     },
 

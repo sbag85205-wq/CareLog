@@ -20,6 +20,7 @@ import {
 } from "@/lib/rx/model";
 import type { RxStore } from "@/lib/rx/store";
 import { NoteEditor } from "./NoteEditor";
+import { DrugImage } from "./DrugImage";
 import { KindPill, SOURCE_TEXT, SourceNote, TagPills, VerifyPill } from "./RxParts";
 
 const toggle = <T,>(list: T[], t: T) => (list.includes(t) ? list.filter((x) => x !== t) : [...list, t]);
@@ -59,9 +60,12 @@ export function ItemDetail({
       </button>
       <PCard>
         <div className="flex items-start justify-between gap-3">
-          <div className="min-w-0">
+          <div className="flex min-w-0 flex-col gap-4 sm:flex-row sm:items-start">
+            <DrugImage item={item} size="lg" className="self-start sm:self-auto" />
+            <div className="min-w-0">
             <h2 className="text-[1.6rem] leading-tight font-extrabold break-words text-ink">{item.name}</h2>
             <p className="mt-1 text-ink-soft">{[item.strength && `함량 ${item.strength}`, item.company].filter(Boolean).join(" · ") || "제품 정보 없음"}</p>
+            </div>
           </div>
           {store && (
             <button

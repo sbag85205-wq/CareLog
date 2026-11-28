@@ -8,7 +8,7 @@ import { expectNoHorizontalOverflow, menu, openApp, trackConsoleErrors } from ".
 
 const dialog = (page: Page) => page.getByRole("dialog");
 
-test("홈: 오늘 한눈에 · 복용 중 더 보기 · 복용 체크 접기(새로고침 후에도 기억)", async ({ page }) => {
+test("홈: 히어로 · 오늘 한눈에 · 복용 체크만 (목록·빠른 찾기는 각 화면으로), 복용 체크 접기(새로고침 후에도 기억)", async ({ page }) => {
   const console = trackConsoleErrors(page);
   await openApp(page);
   const glance = page.getByRole("region", { name: "오늘 한눈에" });
@@ -16,15 +16,13 @@ test("홈: 오늘 한눈에 · 복용 중 더 보기 · 복용 체크 접기(새
   await expect(glance.getByRole("button", { name: "오늘 복용 체크 0 / 5" })).toBeVisible();
   await expect(glance.getByRole("button", { name: /^진료 때 물어볼 질문 \d+개$/ })).toBeVisible();
 
-  // 지금 복용 중: 3개만 보이고 '3개 더 보기'
-  const current = page.getByRole("region", { name: "지금 복용 중" });
-  await expect(current.getByLabel(/^복용 중: /)).toHaveCount(3);
-  const more = current.getByRole("button", { name: "3개 더 보기" });
-  await expect(more).toHaveAttribute("aria-expanded", "false");
-  await more.click();
-  await expect(current.getByLabel(/^복용 중: /)).toHaveCount(6);
-  await current.getByRole("button", { name: "접기" }).click();
-  await expect(current.getByLabel(/^복용 중: /)).toHaveCount(3);
+  // 홈에서 뺀 영역 (각각 나의 약 기록 · 내 몸의 반응 · 진료 준비에서)
+  for (const name of ["빠르게 다시 찾기", "지금 복용 중", "최근 기록한 경험", "최근 등록한 약", "다음 진료 준비"])
+    await expect(page.getByRole("region", { name, exact: true })).toHaveCount(0);
+  // 지금 복용 중 → 나의 약 기록 (복용 중 조건)
+  await glance.getByRole("button", { name: "지금 복용 중 6개" }).click();
+  await expect(page.getByLabel("적용한 조건").getByRole("button", { name: "조건 빼기: 지금 복용 중" })).toBeVisible();
+  await menu(page, "홈").click();
 
   // 오늘 복용 체크: 기록 → 요약 갱신 → 접어도 요약은 보임 → 새로고침 후에도 접힘
   const check = page.getByLabel("오늘 복용 체크", { exact: true });
@@ -42,14 +40,17 @@ test("홈: 오늘 한눈에 · 복용 중 더 보기 · 복용 체크 접기(새
   console.expectNone();
 });
 
-test("나의 약 기록: 상세 필터 접기·펼치기, 적용한 조건 칩으로 빼기, 보기별 개수", async ({ page }) => {
+test("나의 약 기록: 찾기 조건 기본 펼침(약 종류·경험·복용 상태·진료과·날짜·★), 접기, 조건 칩으로 빼기, 보기별 개수", async ({ page }) => {
   const console = trackConsoleErrors(page);
   await openApp(page);
   await menu(page, "나의 약 기록").click();
-  const filterBtn = page.getByRole("button", { name: /^상세 필터/ });
-  await expect(filterBtn).toHaveAttribute("aria-expanded", "false");
-  await expect(page.getByRole("group", { name: "복용 상태" })).toBeHidden();
-  await filterBtn.click();
+  const filterBtn = page.getByRole("button", { name: "조건 접기" });
+  await expect(filterBtn).toHaveAttribute("aria-expanded", "true");
+  for (const g of ["약 종류", "복용 경험 태그", "복용 상태", "진료과"]) await expect(page.getByRole("group", { name: g })).toBeVisible();
+  await expect(page.getByLabel("등록한 달")).toBeVisible();
+  await expect(page.getByRole("switch", { name: "★ 보관한 약·기록만" })).toBeVisible();
+  await expect(page.getByText("약 종류로 찾기")).toBeVisible();
+  await expect(page.getByText("경험으로 찾기")).toBeVisible();
   await page.getByRole("group", { name: "약 종류" }).getByRole("button", { name: "진통·해열제" }).click();
   await page.getByRole("group", { name: "진료과" }).getByRole("button", { name: "정형외과" }).click();
   const applied = page.getByLabel("적용한 조건");
@@ -57,6 +58,11 @@ test("나의 약 기록: 상세 필터 접기·펼치기, 적용한 조건 칩�
   await expect(page.getByRole("group", { name: "보는 방법" }).getByRole("button", { name: "약별로 1" })).toBeVisible();
   await filterBtn.click(); // 접어도 조건은 칩으로 보임
   await expect(page.getByRole("group", { name: "약 종류" })).toBeHidden();
+  await page.getByRole("button", { name: "조건 펼치기" }).click();
+  // 경험으로 찾기 + 약 종류 함께
+  await page.getByRole("group", { name: "복용 경험 태그" }).getByRole("button", { name: "속쓰림" }).click();
+  await expect(applied.getByRole("button", { name: "조건 빼기: 속쓰림" })).toBeVisible();
+  await applied.getByRole("button", { name: "조건 빼기: 속쓰림" }).click();
   await applied.getByRole("button", { name: "조건 빼기: 정형외과" }).click();
   await expect(page.getByRole("group", { name: "보는 방법" }).getByRole("button", { name: "약별로 4" })).toBeVisible();
   await page.getByLabel("제품명·성분으로 찾기").fill("이부펜");

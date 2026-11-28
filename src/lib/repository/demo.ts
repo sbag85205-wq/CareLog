@@ -104,6 +104,8 @@ export function createDemoRepository(local: LocalRepository, role: DemoRole): Su
     deleteVisitQuestion: (id) => local.deleteVisitQuestion(id),
     setVisitQuestionShared: (id, shared) => local.setVisitQuestionShared(id, shared),
     setNextVisitDate: (pid, date) => local.setNextVisitDate(pid, date),
+    setNextVisit: (pid, v) => local.setNextVisit(pid, v),
+    supportsVisitDetails: () => true,
     upsertMealLog: (p) => local.upsertMealLog(p),
     createRequest: (i) => local.createRequest(i),
     updateRequestStatus: (id, expected, to) => local.updateRequestStatus(id, expected, to, DEMO_STAFF_ID),

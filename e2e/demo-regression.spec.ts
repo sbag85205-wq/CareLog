@@ -121,7 +121,9 @@ test.describe("공개 데모 — 모바일", () => {
   test("데모 C: 진통·해열제 → 과거 약 → 복용 경험, 조건 함께 걸기(약 종류 + 태그 / 진료과 + ★ + 태그)", async ({ page }) => {
     const console = trackConsoleErrors(page);
     await openApp(page);
-    await page.getByRole("region", { name: "빠르게 다시 찾기" }).getByRole("button", { name: "진통·해열제" }).click();
+    // 약 종류로 찾기는 나의 약 기록의 찾기 조건에서 (홈에서는 옮김)
+    await page.getByRole("button", { name: "내가 먹었던 약 찾기" }).click();
+    await page.getByRole("group", { name: "약 종류" }).getByRole("button", { name: "진통·해열제" }).click();
     const found = page.getByRole("region", { name: "찾은 약" });
     await expect(found.getByRole("heading", { name: "찾은 약 · 4개" })).toBeVisible();
     await expect(found.getByRole("button", { name: /^가상이부펜정200밀리그램 · / })).toBeVisible();
@@ -321,7 +323,6 @@ test.describe("공개 데모 — 모바일", () => {
     await expect(page.getByText(/지금 먹는 약이 없어도 괜찮아요/)).toBeVisible();
     await expect(page.getByLabel("오늘 복용 체크", { exact: true })).toHaveCount(0);
     await page.getByRole("button", { name: "내가 먹었던 약 찾기" }).click();
-    await page.getByRole("button", { name: /^상세 필터/ }).click();
     await page.getByRole("group", { name: "복용 상태" }).getByRole("button", { name: "과거 복용 기록" }).click();
     await expect(page.getByRole("region", { name: "찾은 약" }).getByRole("heading", { name: /찾은 약 · \d+개/ })).toBeVisible();
     await menu(page, "내 몸의 반응").click();

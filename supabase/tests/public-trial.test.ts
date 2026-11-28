@@ -241,7 +241,7 @@ describe("되돌리기 (migration 12)", () => {
     )[0].id;
     await as(fresh, keep, "insert into public.visit_questions (patient_id, text) values ($1, '(가상) 유지 질문')", [pid]);
 
-    for (const f of files.filter((x) => x >= "20261125090000")) await fresh.exec(readFileSync(path.join(MIGRATIONS_DIR, f), "utf8"));
+    for (const f of files.filter((x) => x >= "20261125090000" && x < "20261128090000")) await fresh.exec(readFileSync(path.join(MIGRATIONS_DIR, f), "utf8"));
     const v = await signInAnonymously(fresh);
     const t = (await as<{ j: { patient_id: string } }>(fresh, v, "select public.start_trial() j"))[0].j;
     await fresh.exec(readFileSync(path.resolve(__dirname, "../rollback/20261125_down_12.sql"), "utf8"));

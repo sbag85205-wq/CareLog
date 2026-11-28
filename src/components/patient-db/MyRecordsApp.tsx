@@ -105,6 +105,7 @@ export function PatientTabs({
   // 화면 사이 이동 (홈 → 나의 약 기록 조건·상세, 상세 → 함께 보기 등). n 은 새로 열 때 화면을 초기화하는 키
   const [medsNav, setMedsNav] = useState<RecordsNav & { n: number }>({ n: 0 });
   const [bodyNav, setBodyNav] = useState<{ tags: string[]; n: number }>({ tags: [], n: 0 });
+  const [visitNav, setVisitNav] = useState<{ edit: boolean; n: number }>({ edit: false, n: 0 });
   const [shareNav, setShareNav] = useState<{ record: string | null; n: number }>({ record: null, n: 0 });
   const [register, setRegister] = useState<{ open: boolean; n: number }>({ open: false, n: 0 });
   const [notice, setNotice] = useState<string | null>(null);
@@ -168,6 +169,8 @@ export function PatientTabs({
     case "visit":
       body = (
         <VisitPrepView
+          key={visitNav.n}
+          editVisit={visitNav.edit}
           patient={patient}
           records={records}
           questions={questionsOf(snapshot, patient.id)}
@@ -188,17 +191,17 @@ export function PatientTabs({
           rx={rx}
           rxStore={rxStore}
           patient={patient}
-          repo={repo}
           today={today}
           onRegister={openRegister}
           onFind={(filter) => openMeds({ view: "items", filter })}
-          onOpenRecord={(id) => openMeds({ view: "records", record: id })}
-          onOpenItem={(id) => openMeds({ item: id })}
           onBody={(tags) => {
             setBodyNav((c) => ({ tags: tags ?? [], n: c.n + 1 }));
             go("body");
           }}
-          onVisit={() => go("visit")}
+          onVisit={(edit) => {
+            setVisitNav((c) => ({ edit: Boolean(edit), n: c.n + 1 }));
+            go("visit");
+          }}
         />
       );
   }
